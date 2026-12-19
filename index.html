@@ -89,6 +89,11 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
         </svg>
       </button>
+      <button id="notify-btn" title="Send today's list to my notifications" class="p-2 rounded-xl text-stone-500 hover:bg-stone-200/60 dark:hover:bg-stone-800 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/>
+        </svg>
+      </button>
       <button id="settings-btn" title="Settings" class="p-2 rounded-xl text-stone-500 hover:bg-stone-200/60 dark:hover:bg-stone-800 transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 15.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z"/>
@@ -137,6 +142,9 @@
           <datalist id="theme-options"></datalist>
         </div>
         <div class="flex items-center gap-1.5 flex-wrap">
+          <label id="capture-pin-wrap" class="hidden items-center gap-1 text-[11px] text-stone-500 dark:text-stone-400 cursor-pointer select-none">
+            <input id="capture-pin" type="checkbox" class="w-3.5 h-3.5 accent-teal-600" /> Pin
+          </label>
           <button type="button" data-dest="backlog" class="dest-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-stone-900 text-white dark:bg-stone-200 dark:text-stone-900 transition">
             Someday / Backlog
           </button>
@@ -312,6 +320,20 @@
 
         <div>
           <label class="flex items-center justify-between gap-3 text-xs">
+            <span>Pinned items allowed on Today</span>
+            <select id="set-pin-cap" class="bg-stone-100 dark:bg-stone-800 rounded-lg px-2 py-1.5 text-xs outline-none">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+            </select>
+          </label>
+          <p class="text-[11px] leading-snug mt-1.5 text-stone-400 dark:text-stone-500">
+            Pinned items count toward your Today limit and never rest back automatically.
+          </p>
+        </div>
+
+        <div>
+          <label class="flex items-center justify-between gap-3 text-xs">
             <span>Items in the Daily Draw</span>
             <select id="set-draw-count" class="bg-stone-100 dark:bg-stone-800 rounded-lg px-2 py-1.5 text-xs outline-none">
               <optgroup label="Recommended">
@@ -373,6 +395,18 @@
         <div id="presence-stats" class="text-[11px] leading-relaxed text-stone-500 dark:text-stone-400 bg-stone-50 dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800 rounded-xl p-3"></div>
       </div>
 
+      <!-- Notifications (manual, no server needed) -->
+      <h4 class="text-[11px] font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500 mb-2">Notifications</h4>
+      <div class="flex flex-col gap-2.5 mb-5">
+        <button id="settings-notify-btn" type="button" class="w-full px-3 py-2 rounded-xl text-xs font-medium bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 transition">
+          Send Today's list to notification shade
+        </button>
+        <label class="flex items-center justify-between gap-3 text-xs">
+          <span>Quietly keep notification updated while open</span>
+          <input id="set-auto-notify" type="checkbox" class="w-4 h-4 accent-teal-600" />
+        </label>
+      </div>
+
       <!-- Sync & backup -->
       <h4 class="text-[11px] font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500 mb-2">Sync &amp; backup</h4>
       <p class="text-xs text-stone-500 dark:text-stone-400 mb-3 leading-relaxed">
@@ -428,11 +462,13 @@
 
     const DEFAULT_SETTINGS = {
       todayCap: 5,
+      pinCap: 2,
       drawCount: 2,
       aging: 'return',      // 'return' | 'ask' | 'off'
       resurfaceDays: 7,
       focusTheme: '',
-      showPresence: true
+      showPresence: true,
+      autoNotify: false
     };
 
     // Rotating accent palettes for anti-habituation on every Daily Draw shuffle
@@ -618,6 +654,7 @@
       o.theme = cleanTheme(o.theme);
       o.status = o.status === 'today' ? 'today' : 'backlog';
       o.completed = !!o.completed;
+      o.pinned = !!(o.status === 'today' && o.pinned);
       o.createdAt = o.createdAt || Date.now();
       o.lastTouchedAt = o.lastTouchedAt || o.createdAt;
       // Existing Today items start "fresh" on the day they're first seen, so nothing gets swept unexpectedly.
@@ -636,11 +673,13 @@
     function clampSettings(s) {
       const out = { ...DEFAULT_SETTINGS, ...(s || {}) };
       out.todayCap = Math.min(8, Math.max(1, parseInt(out.todayCap, 10) || DEFAULT_SETTINGS.todayCap));
+      out.pinCap = Math.min(3, Math.max(1, parseInt(out.pinCap, 10) || DEFAULT_SETTINGS.pinCap));
       out.drawCount = Math.min(5, Math.max(1, parseInt(out.drawCount, 10) || DEFAULT_SETTINGS.drawCount));
       out.resurfaceDays = [3, 7, 14].includes(parseInt(out.resurfaceDays, 10)) ? parseInt(out.resurfaceDays, 10) : 7;
       out.aging = ['return', 'ask', 'off'].includes(out.aging) ? out.aging : 'return';
       out.focusTheme = cleanTheme(out.focusTheme);
       out.showPresence = out.showPresence !== false;
+      out.autoNotify = !!out.autoNotify;
       return out;
     }
 
@@ -1003,7 +1042,7 @@
       const wait = state.settings.resurfaceDays * DAY_MS;
       let changed = false;
       state.tasks.forEach(t => {
-        if (t.status === 'today' && !t.completed && t.pinnedDay && t.pinnedDay < today) {
+        if (t.status === 'today' && !t.completed && !t.pinned && t.pinnedDay && t.pinnedDay < today) {
           t.status = 'backlog';
           t.restedAt = now;
           t.restedSeen = false;
@@ -1019,7 +1058,7 @@
     function getCarried() {
       if (state.settings.aging !== 'ask') return [];
       const today = dayKey();
-      return state.tasks.filter(t => t.status === 'today' && !t.completed && t.pinnedDay && t.pinnedDay < today);
+      return state.tasks.filter(t => t.status === 'today' && !t.completed && !t.pinned && t.pinnedDay && t.pinnedDay < today);
     }
 
     function getRestedUnseen() {
@@ -1039,7 +1078,67 @@
       return state.tasks.filter(t => !t.completed && t.status === 'today').length;
     }
 
-    function addTask(title, note, theme, dest) {
+    function pinCount() {
+      return state.tasks.filter(t => !t.completed && t.status === 'today' && t.pinned).length;
+    }
+
+    function togglePin(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t || t.status !== 'today') return;
+      if (!t.pinned && pinCount() >= state.settings.pinCap) {
+        showToast(`You already have ${state.settings.pinCap} pinned. Unpin one first.`);
+        return;
+      }
+      t.pinned = !t.pinned;
+      t.lastTouchedAt = Date.now();
+      recordAction();
+      persist();
+      render();
+      showToast(t.pinned ? 'Pinned to Today' : 'Unpinned');
+    }
+
+    async function sendTodayNotification(silent = false) {
+      if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+        if (!silent) showToast('Notifications are not supported in this browser.');
+        return;
+      }
+      if (Notification.permission === 'default') {
+        if (silent) return;
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') {
+          showToast('Notification permission denied.');
+          return;
+        }
+      } else if (Notification.permission !== 'granted') {
+        if (!silent) showToast('Notifications are blocked in browser settings.');
+        return;
+      }
+
+      const todayItems = state.tasks.filter(t => !t.completed && t.status === 'today');
+      const title = todayItems.length
+        ? `Stillness · ${todayItems.length} on Today`
+        : 'Stillness · Clear storefront';
+      const body = todayItems.length
+        ? todayItems.map(t => `${t.pinned ? '📌 ' : '• '}${t.title}`).join('\n')
+        : 'Nothing pinned to Today right now.';
+
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        await reg.showNotification(title, {
+          body,
+          tag: 'stillness-today',
+          renotify: !silent,
+          silent: !!silent,
+          icon: './icon.svg',
+          badge: './icon.svg'
+        });
+        if (!silent) showToast('Sent Today’s list to your notifications');
+      } catch (err) {
+        if (!silent) showToast('Could not show notification.');
+      }
+    }
+
+    function addTask(title, note, theme, dest, pinned = false) {
       const cleanTitle = title.trim();
       if (!cleanTitle) return;
 
@@ -1063,6 +1162,7 @@
         createdAt: now,
         lastTouchedAt: now
       };
+      task.pinned = finalDest === 'today' && pinned && pinCount() < state.settings.pinCap;
       if (finalDest === 'today') task.pinnedDay = dayKey();
       state.tasks.unshift(task);
 
@@ -1108,6 +1208,7 @@
         delete t.resurfaceAfter;
         t.restedSeen = true;
       } else {
+        t.pinned = false;
         delete t.pinnedDay;
       }
       recordAction();
@@ -1319,7 +1420,7 @@
         return `<div class="${CARD} ${borderCls} px-3.5 py-3">${renderEditForm(task)}</div>`;
       }
 
-      const age = getCalmAgeLabel(task);
+      const age = task.pinned ? 'Pinned today' : getCalmAgeLabel(task);
       return `
         <div class="group ${CARD} ${borderCls} px-3.5 py-3 flex items-start gap-3 transition hover:shadow-sm">
           <button
@@ -1345,9 +1446,14 @@
               </button>
             ` : `
               ${!task.completed && task.status === 'today' ? `
-                <button data-action="to-backlog" data-id="${id}" title="Move back to Warehouse" class="text-[11px] px-2 py-1 rounded-lg text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition">
-                  Snooze
+                <button data-action="${task.pinned ? 'unpin' : 'pin'}" data-id="${id}" title="${task.pinned ? 'Unpin' : 'Pin to Today'}" class="text-[11px] px-2 py-1 rounded-lg ${task.pinned ? 'bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300' : 'text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800'} transition">
+                  ${task.pinned ? 'Unpin' : 'Pin'}
                 </button>
+                ${!task.pinned ? `
+                  <button data-action="to-backlog" data-id="${id}" title="Move back to Warehouse" class="text-[11px] px-2 py-1 rounded-lg text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition">
+                    Snooze
+                  </button>
+                ` : ''}
               ` : ''}
             `}
             <button data-action="edit" data-id="${id}" title="Edit" class="p-1.5 rounded-lg text-stone-300 hover:text-stone-600 dark:text-stone-600 dark:hover:text-stone-300 transition">${ICON_PENCIL}</button>
@@ -1426,7 +1532,10 @@
       const mustItems = allToday.filter(t => !carriedIds.has(t.id));
 
       const label = document.getElementById('must-limit-label');
-      label.textContent = `${allToday.length} / ${cap} pinned`;
+      const pins = pinCount();
+      label.textContent = pins > 0
+        ? `${allToday.length} / ${cap} on Today · ${pins} pinned`
+        : `${allToday.length} / ${cap} on Today`;
 
       renderCarriedPanel(carried);
       renderRestedBanner();
@@ -1698,10 +1807,12 @@
     function syncSettingsUI() {
       const s = state.settings;
       document.getElementById('set-today-cap').value = String(s.todayCap);
+      document.getElementById('set-pin-cap').value = String(s.pinCap);
       document.getElementById('set-draw-count').value = String(s.drawCount);
       document.getElementById('set-aging').value = s.aging;
       document.getElementById('set-resurface').value = String(s.resurfaceDays);
       document.getElementById('set-presence').checked = s.showPresence;
+      document.getElementById('set-auto-notify').checked = s.autoNotify;
       document.getElementById('warn-today-cap').classList.toggle('hidden', s.todayCap <= RECOMMENDED_TODAY_MAX);
       document.getElementById('warn-draw-count').classList.toggle('hidden', s.drawCount <= RECOMMENDED_DRAW_MAX);
       document.getElementById('set-resurface').disabled = s.aging !== 'return';
@@ -1717,6 +1828,10 @@
           : 'bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-700');
       });
       const isNote = state.captureDest === 'note';
+      const isToday = state.captureDest === 'today';
+      const pinWrap = document.getElementById('capture-pin-wrap');
+      pinWrap.classList.toggle('hidden', !isToday);
+      pinWrap.classList.toggle('flex', isToday);
       document.getElementById('capture-theme').classList.toggle('hidden', isNote);
       document.getElementById('capture-input').placeholder = isNote ? 'Something to remember...' : 'Dump a thought or task...';
       document.getElementById('capture-note').placeholder = isNote ? 'More detail (optional)...' : 'Optional short note...';
@@ -1747,6 +1862,7 @@
           ? 'tab-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition bg-white dark:bg-nightcard shadow-sm text-stone-900 dark:text-stone-100'
           : 'tab-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200') + extra;
       });
+      if (state.settings.autoNotify) sendTodayNotification(true);
     }
 
     // Used when remote data arrives: don't wipe an edit that's in progress.
@@ -1766,6 +1882,8 @@
       const id = el.dataset.id;
       switch (el.dataset.action) {
         case 'complete': toggleComplete(id); break;
+        case 'pin':
+        case 'unpin': togglePin(id); break;
         case 'to-today': moveTask(id, 'today'); break;
         case 'to-backlog': moveTask(id, 'backlog'); break;
         case 'delete': deleteTask(id); break;
@@ -1866,15 +1984,17 @@
       const input = document.getElementById('capture-input');
       const note = document.getElementById('capture-note');
       const theme = document.getElementById('capture-theme');
+      const pin = document.getElementById('capture-pin');
       if (state.captureDest === 'note') {
         const text = [input.value.trim(), note.value.trim()].filter(Boolean).join('\n');
         if (!addNote(text)) return;
       } else {
         if (!input.value.trim()) return;
-        addTask(input.value, note.value, theme.value, state.captureDest);
+        addTask(input.value, note.value, theme.value, state.captureDest, pin.checked);
       }
       input.value = '';
       note.value = '';
+      pin.checked = false;
       input.focus();
     });
 
@@ -1954,6 +2074,8 @@
       modal.classList.remove('flex');
     }
     document.getElementById('settings-btn').addEventListener('click', openSettings);
+    document.getElementById('notify-btn').addEventListener('click', () => sendTodayNotification());
+    document.getElementById('settings-notify-btn').addEventListener('click', () => sendTodayNotification());
     document.getElementById('close-settings-btn').addEventListener('click', closeSettings);
     modal.addEventListener('click', (e) => {
       if (e.target === modal) closeSettings();
@@ -1968,6 +2090,8 @@
     }
 
     document.getElementById('set-today-cap').addEventListener('change', (e) => updateSetting({ todayCap: e.target.value }));
+    document.getElementById('set-pin-cap').addEventListener('change', (e) => updateSetting({ pinCap: e.target.value }));
+    document.getElementById('set-auto-notify').addEventListener('change', (e) => updateSetting({ autoNotify: e.target.checked }));
     document.getElementById('set-draw-count').addEventListener('change', (e) => updateSetting({ drawCount: e.target.value }, { redraw: true }));
     document.getElementById('set-focus-theme').addEventListener('change', (e) => updateSetting({ focusTheme: e.target.value }));
     document.getElementById('set-aging').addEventListener('change', (e) => updateSetting({ aging: e.target.value }));
