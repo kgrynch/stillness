@@ -85,12 +85,11 @@
 
     <div class="flex items-center gap-1.5">
       <button id="theme-toggle" title="Toggle Dark/Light Mode" class="p-2 rounded-xl text-stone-500 hover:bg-stone-200/60 dark:hover:bg-stone-800 transition">
-        <!-- Sun/Moon icon updated by JS -->
         <svg id="theme-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
         </svg>
       </button>
-      <button id="settings-btn" title="Sync & Backup" class="p-2 rounded-xl text-stone-500 hover:bg-stone-200/60 dark:hover:bg-stone-800 transition">
+      <button id="settings-btn" title="Settings" class="p-2 rounded-xl text-stone-500 hover:bg-stone-200/60 dark:hover:bg-stone-800 transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 15.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z"/>
           <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33h.01a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51h.01a1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v.01a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/>
@@ -100,7 +99,7 @@
   </header>
 
   <!-- Main Container -->
-  <main class="w-full max-w-2xl mx-auto px-4 sm:px-6 pb-20 flex-1 flex flex-col gap-5">
+  <main class="w-full max-w-2xl mx-auto px-4 sm:px-6 pb-10 flex-1 flex flex-col gap-5">
 
     <!-- Quick Capture Bar (Always Visible) -->
     <form id="capture-form" class="bg-white dark:bg-nightcard rounded-2xl p-2 shadow-sm border border-stone-200/80 dark:border-stone-800 flex flex-col gap-2">
@@ -118,56 +117,80 @@
         </button>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 px-2 pb-1 border-t border-stone-100 dark:border-stone-800/80 pt-2">
-        <input
-          id="capture-note"
-          type="text"
-          autocomplete="off"
-          placeholder="Optional short note..."
-          class="flex-1 min-w-[140px] bg-transparent text-xs outline-none text-stone-500 dark:text-stone-400 placeholder:text-stone-400/70"
-        />
-        <div class="flex items-center gap-1.5">
+        <div class="flex flex-1 min-w-[150px] items-center gap-2 flex-wrap">
+          <input
+            id="capture-note"
+            type="text"
+            autocomplete="off"
+            placeholder="Optional short note..."
+            class="flex-1 min-w-[120px] bg-transparent text-xs outline-none text-stone-500 dark:text-stone-400 placeholder:text-stone-400/70"
+          />
+          <input
+            id="capture-theme"
+            type="text"
+            list="theme-options"
+            autocomplete="off"
+            maxlength="40"
+            placeholder="Theme (optional)"
+            class="w-32 bg-stone-100/70 dark:bg-stone-800/70 rounded-lg px-2 py-1 text-[11px] outline-none text-stone-600 dark:text-stone-300 placeholder:text-stone-400/70"
+          />
+          <datalist id="theme-options"></datalist>
+        </div>
+        <div class="flex items-center gap-1.5 flex-wrap">
           <button type="button" data-dest="backlog" class="dest-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-stone-900 text-white dark:bg-stone-200 dark:text-stone-900 transition">
             Someday / Backlog
           </button>
           <button type="button" data-dest="today" class="dest-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-700 transition">
             Must Do (Today)
           </button>
+          <button type="button" data-dest="note" class="dest-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-700 transition">
+            Note
+          </button>
         </div>
       </div>
     </form>
 
     <!-- Navigation Tabs -->
-    <nav class="flex items-center gap-1.5 bg-stone-200/50 dark:bg-stone-900/70 p-1 rounded-2xl w-fit">
-      <button data-tab="today" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition bg-white dark:bg-nightcard shadow-sm text-stone-900 dark:text-stone-100">
+    <nav class="flex items-center gap-1 sm:gap-1.5 bg-stone-200/50 dark:bg-stone-900/70 p-1 rounded-2xl w-fit max-w-full overflow-x-auto">
+      <button data-tab="today" class="tab-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition bg-white dark:bg-nightcard shadow-sm text-stone-900 dark:text-stone-100">
         Today
       </button>
-      <button data-tab="warehouse" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200">
+      <button data-tab="warehouse" class="tab-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200">
         Warehouse <span id="warehouse-count" class="ml-1 text-[11px] opacity-60">0</span>
       </button>
-      <button data-tab="triage" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200">
+      <button data-tab="triage" class="tab-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200 whitespace-nowrap">
         Triage Deck
+      </button>
+      <button data-tab="notes" class="tab-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200">
+        Notes <span id="notes-count" class="ml-1 text-[11px] opacity-60">0</span>
       </button>
     </nav>
 
     <!-- VIEW 1: TODAY (THE STOREFRONT) -->
     <section id="view-today" class="flex flex-col gap-6 fade-in">
-      <!-- Pinned Must-Dos (Max 5) -->
+      <!-- Gentle notice: items that quietly rested back in the Warehouse -->
+      <div id="rested-banner" class="hidden"></div>
+
+      <!-- Pinned Must-Dos -->
       <div>
         <div class="flex items-center justify-between mb-2.5 px-1">
           <h2 class="text-xs font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500">Must Do Today</h2>
           <span id="must-limit-label" class="text-[11px] text-stone-400 dark:text-stone-500">0 / 5 pinned</span>
         </div>
+        <!-- One-tap check-in for items carried over from earlier days (optional aging mode) -->
+        <div id="carried-panel" class="hidden mb-3"></div>
         <div id="today-must-list" class="flex flex-col gap-2"></div>
       </div>
 
       <!-- Daily Draw (Anti-Habituation Rotating Resurfacer) -->
       <div class="pt-2 border-t border-stone-200/70 dark:border-stone-800/80">
         <div class="flex items-center justify-between mb-3 px-1 gap-2 flex-wrap">
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <h2 class="text-xs font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500">Daily Draw</h2>
             <span id="draw-accent-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full transition-colors duration-500 bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300">
               Fresh look #1
             </span>
+            <span id="focus-chip-wrap"></span>
           </div>
           <button id="shuffle-draw-btn" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-xl bg-white dark:bg-nightcard border border-stone-200 dark:border-stone-700 hover:bg-stone-50 dark:hover:bg-stone-800 transition shadow-sm">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -176,9 +199,7 @@
             Shuffle / Redraw
           </button>
         </div>
-        <p class="text-xs text-stone-400 dark:text-stone-500 px-1 mb-3">
-          Two quiet items rotated from your Warehouse so they stay visible without turning into wallpaper.
-        </p>
+        <p id="draw-blurb" class="text-xs text-stone-400 dark:text-stone-500 px-1 mb-3"></p>
         <div id="daily-draw-list" class="flex flex-col gap-2.5"></div>
       </div>
 
@@ -210,22 +231,54 @@
     <section id="view-triage" class="hidden flex-col items-center gap-5 fade-in py-2">
       <div class="text-center max-w-sm">
         <h2 class="text-sm font-medium">Zero-Guilt Triage</h2>
-        <p class="text-xs text-stone-500 dark:text-stone-400 mt-1">One item at a time. No red overdue badges, no wall of shame.</p>
+        <p class="text-xs text-stone-500 dark:text-stone-400 mt-1">One item at a time, longest-resting first. No red overdue badges, no wall of shame.</p>
+      </div>
+      <div id="triage-theme-wrap" class="hidden">
+        <select id="triage-theme" class="bg-stone-100 dark:bg-stone-800 rounded-lg px-2.5 py-1.5 text-xs outline-none text-stone-600 dark:text-stone-300"></select>
       </div>
       <div id="triage-card-container" class="w-full max-w-md"></div>
       <p id="triage-remaining" class="text-[11px] text-stone-400 dark:text-stone-500"></p>
     </section>
 
+    <!-- VIEW 4: NOTES (THINGS TO KNOW, NOT THINGS TO DO) -->
+    <section id="view-notes" class="hidden flex-col gap-4 fade-in">
+      <div class="bg-white dark:bg-nightcard rounded-2xl border border-stone-200/80 dark:border-stone-800 p-3 flex flex-col gap-2">
+        <textarea
+          id="note-input"
+          rows="2"
+          placeholder="Something to remember… (links work too)"
+          class="w-full bg-transparent text-sm outline-none resize-y placeholder:text-stone-400 dark:placeholder:text-stone-500 px-1 py-1"
+        ></textarea>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] text-stone-400 dark:text-stone-500">Notes stay out of Today and the Daily Draw.</span>
+          <button id="note-add-btn" class="px-3.5 py-1.5 rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-xs font-medium hover:opacity-90 transition shrink-0">
+            Save note
+          </button>
+        </div>
+      </div>
+      <input
+        id="note-search"
+        type="search"
+        autocomplete="off"
+        placeholder="Search notes…"
+        class="w-full bg-transparent border border-stone-200 dark:border-stone-800 rounded-xl px-3 py-2 text-xs outline-none placeholder:text-stone-400"
+      />
+      <div id="notes-list" class="flex flex-col gap-2"></div>
+    </section>
+
   </main>
 
-  <!-- Toast Message Box (No alert()) -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-xl bg-stone-900 text-stone-100 dark:bg-stone-100 dark:text-stone-900 text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-300 z-50"></div>
+  <!-- Quiet presence tracker (never resets, never scolds) -->
+  <footer id="presence" class="w-full max-w-2xl mx-auto px-4 pb-8 text-center text-[11px] text-stone-400 dark:text-stone-500"></footer>
 
-  <!-- Settings / Sync & Backup Modal -->
+  <!-- Toast Message Box (No alert()) -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-xl bg-stone-900 text-stone-100 dark:bg-stone-100 dark:text-stone-900 text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-300 z-50 max-w-[92vw] text-center"></div>
+
+  <!-- Settings Modal -->
   <div id="settings-modal" class="fixed inset-0 bg-black/40 backdrop-blur-[2px] hidden items-center justify-center p-4 z-40">
-    <div class="bg-white dark:bg-nightcard border border-stone-200 dark:border-stone-800 rounded-2xl w-full max-w-md p-5 shadow-xl fade-in">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-sm font-semibold">Sync & Data Backup</h3>
+    <div class="bg-white dark:bg-nightcard border border-stone-200 dark:border-stone-800 rounded-2xl w-full max-w-md p-5 shadow-xl fade-in max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-sm font-semibold">Settings</h3>
         <button id="close-settings-btn" class="p-1.5 rounded-lg text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
@@ -233,8 +286,97 @@
         </button>
       </div>
 
-      <p class="text-xs text-stone-500 dark:text-stone-400 mb-4 leading-relaxed">
-        Your tasks sync privately via Firebase when signed in, with an automatic local backup in your browser.
+      <!-- How Today works -->
+      <h4 class="text-[11px] font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500 mb-2">How Today works</h4>
+      <div class="flex flex-col gap-2.5 mb-5">
+        <div>
+          <label class="flex items-center justify-between gap-3 text-xs">
+            <span>Items allowed on Today</span>
+            <select id="set-today-cap" class="bg-stone-100 dark:bg-stone-800 rounded-lg px-2 py-1.5 text-xs outline-none">
+              <optgroup label="Recommended">
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+              </optgroup>
+              <optgroup label="Beyond recommended">
+                <option value="6">6</option>
+                <option value="7">7</option>
+                <option value="8">8</option>
+              </optgroup>
+            </select>
+          </label>
+          <p id="warn-today-cap" class="hidden text-[11px] leading-snug mt-1.5 text-amber-700 dark:text-amber-300">
+            Past 5, Today tends to turn back into a list to push through instead of a calm storefront. Recommended: 3–5.
+          </p>
+        </div>
+
+        <div>
+          <label class="flex items-center justify-between gap-3 text-xs">
+            <span>Items in the Daily Draw</span>
+            <select id="set-draw-count" class="bg-stone-100 dark:bg-stone-800 rounded-lg px-2 py-1.5 text-xs outline-none">
+              <optgroup label="Recommended">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+              </optgroup>
+              <optgroup label="Beyond recommended">
+                <option value="4">4</option>
+                <option value="5">5</option>
+              </optgroup>
+            </select>
+          </label>
+          <p id="warn-draw-count" class="hidden text-[11px] leading-snug mt-1.5 text-amber-700 dark:text-amber-300">
+            Past 3, the draw starts to look like a second to-do list and the rotation loses its novelty. Recommended: 1–3.
+          </p>
+        </div>
+
+        <div>
+          <label class="flex items-center justify-between gap-3 text-xs">
+            <span>Focus theme</span>
+            <select id="set-focus-theme" class="bg-stone-100 dark:bg-stone-800 rounded-lg px-2 py-1.5 text-xs outline-none max-w-[55%]"></select>
+          </label>
+          <p class="text-[11px] leading-snug mt-1.5 text-stone-400 dark:text-stone-500">
+            The Daily Draw will pull one item from this theme each day, so a big project arrives one small step at a time.
+          </p>
+        </div>
+
+        <div>
+          <label class="flex items-center justify-between gap-3 text-xs">
+            <span>Unfinished Today items</span>
+            <select id="set-aging" class="bg-stone-100 dark:bg-stone-800 rounded-lg px-2 py-1.5 text-xs outline-none max-w-[60%]">
+              <option value="return">Rest quietly in the Warehouse</option>
+              <option value="ask">Ask me with a one-tap check-in</option>
+              <option value="off">Leave them on Today</option>
+            </select>
+          </label>
+        </div>
+
+        <div>
+          <label class="flex items-center justify-between gap-3 text-xs">
+            <span>Rested items can return after</span>
+            <select id="set-resurface" class="bg-stone-100 dark:bg-stone-800 rounded-lg px-2 py-1.5 text-xs outline-none">
+              <option value="3">3 days</option>
+              <option value="7">1 week</option>
+              <option value="14">2 weeks</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <!-- Showing up -->
+      <h4 class="text-[11px] font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500 mb-2">Showing up</h4>
+      <div class="mb-5">
+        <label class="flex items-center justify-between gap-3 text-xs mb-2">
+          <span>Show the quiet tracker at the bottom</span>
+          <input id="set-presence" type="checkbox" class="w-4 h-4 accent-teal-600" />
+        </label>
+        <div id="presence-stats" class="text-[11px] leading-relaxed text-stone-500 dark:text-stone-400 bg-stone-50 dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800 rounded-xl p-3"></div>
+      </div>
+
+      <!-- Sync & backup -->
+      <h4 class="text-[11px] font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500 mb-2">Sync &amp; backup</h4>
+      <p class="text-xs text-stone-500 dark:text-stone-400 mb-3 leading-relaxed">
+        Your tasks, notes and settings sync privately via Firebase when signed in, with an automatic local backup in your browser.
       </p>
 
       <div id="account-info" class="hidden mb-4 p-3 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800 flex items-center justify-between gap-2">
@@ -277,12 +419,24 @@
       appId: "1:148402449306:web:f7bdb0654487a864c1e823"
     };
 
-    const STORAGE_KEY = 'stillness_tasks_v1';
+    const STORAGE_KEY_V1 = 'stillness_tasks_v1';   // legacy: a bare array of tasks (left untouched as a safety copy)
+    const STORAGE_KEY = 'stillness_data_v2';        // tasks + notes + settings + draw + activity
     const THEME_KEY = 'stillness_theme_v1';
-    const MAX_PINNED_TODAY = 5;
+    const RECOMMENDED_TODAY_MAX = 5;
+    const RECOMMENDED_DRAW_MAX = 3;
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
+    const DEFAULT_SETTINGS = {
+      todayCap: 5,
+      drawCount: 2,
+      aging: 'return',      // 'return' | 'ask' | 'off'
+      resurfaceDays: 7,
+      focusTheme: '',
+      showPresence: true
+    };
 
     // Rotating accent palettes for anti-habituation on every Daily Draw shuffle
-    const DRAW_ACCENTS = [
+    const BASE_ACCENTS = [
       { label: 'Calm Teal',    dot: 'bg-teal-600',    badge: 'bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300', border: 'border-teal-200/80 dark:border-teal-900/60' },
       { label: 'Warm Amber',   dot: 'bg-amber-500',   badge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300', border: 'border-amber-200/80 dark:border-amber-900/60' },
       { label: 'Soft Indigo',  dot: 'bg-indigo-500',  badge: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300', border: 'border-indigo-200/80 dark:border-indigo-900/60' },
@@ -291,7 +445,23 @@
       { label: 'Slate Blue',   dot: 'bg-sky-600',     badge: 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300', border: 'border-sky-200/80 dark:border-sky-900/60' }
     ];
 
-    const DAY_MS = 24 * 60 * 60 * 1000;
+    // Quiet rewards for showing up: new colors join the rotation. Based on total days here (never resets).
+    const UNLOCKS = [
+      { days: 7,   accent: { label: 'Dusk Lilac',  dot: 'bg-violet-500', badge: 'bg-violet-100 text-violet-800 dark:bg-violet-900/40 dark:text-violet-300', border: 'border-violet-200/80 dark:border-violet-900/60' } },
+      { days: 21,  accent: { label: 'Clay',        dot: 'bg-orange-500', badge: 'bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300', border: 'border-orange-200/80 dark:border-orange-900/60' } },
+      { days: 50,  accent: { label: 'Moss',        dot: 'bg-lime-600',   badge: 'bg-lime-100 text-lime-800 dark:bg-lime-900/40 dark:text-lime-300', border: 'border-lime-200/80 dark:border-lime-900/60' } },
+      { days: 100, accent: { label: 'Gold Hour',   dot: 'bg-yellow-500', badge: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300', border: 'border-yellow-200/80 dark:border-yellow-900/60' } }
+    ];
+
+    // ---------- Date helpers ----------
+
+    function dayKey(d = new Date()) {
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function dayDiff(a, b) {
+      return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / DAY_MS);
+    }
 
     // Starter sample data so Daily Draw and Triage Deck shine immediately
     function createSampleTasks() {
@@ -311,19 +481,27 @@
     // Application State
     let state = {
       tasks: [],
+      notes: [],
+      settings: { ...DEFAULT_SETTINGS },
+      draw: { date: '', ids: [], drawCount: 1, accentIndex: 0 },
+      activity: { days: {}, milestoneSeen: 0 },
+      // UI-only
       activeTab: 'today',
       captureDest: 'backlog',
-      dailyDrawIds: [],
-      drawCount: 1,
-      accentIndex: 0,
       warehouseExpanded: false,
       completedExpanded: false,
-      triageIndex: 0,
+      editingId: null,
+      editingNoteId: null,
+      noteQuery: '',
+      triageTheme: '',
+      pendingRender: false,
+      resetArmed: false,
       syncMode: 'local' // 'local' | 'firebase'
     };
 
     let firebaseSync = null;
     let unsubscribeSnapshot = null;
+    let lastSeenDay = dayKey();
 
     // ---------- Helpers ----------
 
@@ -340,25 +518,168 @@
       return 'Ready when you are';
     }
 
-    let toastTimer;
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('opacity-0', 'pointer-events-none');
-      el.classList.add('opacity-100');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        el.classList.remove('opacity-100');
-        el.classList.add('opacity-0', 'pointer-events-none');
-      }, 2200);
-    }
-
     function escapeHtml(str = '') {
-      return str
+      return String(str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function shortUrl(url) {
+      try {
+        const u = new URL(url);
+        const host = u.hostname.replace(/^www\./, '');
+        let path = u.pathname === '/' ? '' : u.pathname;
+        if (path.length > 24) path = path.slice(0, 22) + '…';
+        return host + path;
+      } catch (e) {
+        return url.length > 40 ? url.slice(0, 38) + '…' : url;
+      }
+    }
+
+    // Escapes text and turns http(s) URLs into safe, clickable links.
+    function linkify(raw = '') {
+      const text = String(raw);
+      const re = /https?:\/\/[^\s<>"']+/g;
+      let out = '';
+      let last = 0;
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        let url = m[0];
+        let trail = '';
+        const t = url.match(/[.,;:!?)\]]+$/);
+        if (t) {
+          trail = t[0];
+          url = url.slice(0, -trail.length);
+        }
+        out += escapeHtml(text.slice(last, m.index));
+        out += `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 decoration-stone-300 dark:decoration-stone-600 hover:decoration-current text-teal-700 dark:text-teal-300 break-all">${escapeHtml(shortUrl(url))}</a>`;
+        out += escapeHtml(trail);
+        last = m.index + m[0].length;
+      }
+      out += escapeHtml(text.slice(last));
+      return out;
+    }
+
+    function cleanTheme(v) {
+      return String(v || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    }
+
+    function shuffleInPlace(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    let toastTimer;
+    function showToast(msg, opts = {}) {
+      const el = document.getElementById('toast');
+      el.textContent = '';
+      const span = document.createElement('span');
+      span.textContent = msg;
+      el.appendChild(span);
+      if (opts.action) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = opts.action.label;
+        b.className = 'ml-3 underline underline-offset-2 font-semibold';
+        b.addEventListener('click', () => {
+          opts.action.run();
+          hideToast();
+        });
+        el.appendChild(b);
+        el.classList.remove('pointer-events-none');
+      } else {
+        el.classList.add('pointer-events-none');
+      }
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, opts.action ? 7000 : 2200);
+    }
+
+    function hideToast() {
+      const el = document.getElementById('toast');
+      el.classList.remove('opacity-100');
+      el.classList.add('opacity-0', 'pointer-events-none');
+    }
+
+    // ---------- Data normalization ----------
+
+    function normalizeTask(t) {
+      const o = { ...t };
+      o.id = o.id ? String(o.id) : uid();
+      o.title = String(o.title || '');
+      o.note = String(o.note || '');
+      o.theme = cleanTheme(o.theme);
+      o.status = o.status === 'today' ? 'today' : 'backlog';
+      o.completed = !!o.completed;
+      o.createdAt = o.createdAt || Date.now();
+      o.lastTouchedAt = o.lastTouchedAt || o.createdAt;
+      // Existing Today items start "fresh" on the day they're first seen, so nothing gets swept unexpectedly.
+      if (o.status === 'today' && !o.pinnedDay) o.pinnedDay = dayKey();
+      return o;
+    }
+
+    function normalizeNote(n) {
+      const o = { ...n };
+      o.id = o.id ? String(o.id) : uid();
+      o.text = String(o.text || '');
+      o.createdAt = o.createdAt || Date.now();
+      return o;
+    }
+
+    function clampSettings(s) {
+      const out = { ...DEFAULT_SETTINGS, ...(s || {}) };
+      out.todayCap = Math.min(8, Math.max(1, parseInt(out.todayCap, 10) || DEFAULT_SETTINGS.todayCap));
+      out.drawCount = Math.min(5, Math.max(1, parseInt(out.drawCount, 10) || DEFAULT_SETTINGS.drawCount));
+      out.resurfaceDays = [3, 7, 14].includes(parseInt(out.resurfaceDays, 10)) ? parseInt(out.resurfaceDays, 10) : 7;
+      out.aging = ['return', 'ask', 'off'].includes(out.aging) ? out.aging : 'return';
+      out.focusTheme = cleanTheme(out.focusTheme);
+      out.showPresence = out.showPresence !== false;
+      return out;
+    }
+
+    function mergeActivity(a, b) {
+      const out = { days: { ...((a && a.days) || {}) }, milestoneSeen: Math.max((a && a.milestoneSeen) || 0, (b && b.milestoneSeen) || 0) };
+      Object.entries((b && b.days) || {}).forEach(([k, v]) => {
+        const cur = out.days[k] || { o: 0, a: 0 };
+        out.days[k] = { o: Math.max(cur.o || 0, (v && v.o) || 0), a: Math.max(cur.a || 0, (v && v.a) || 0) };
+      });
+      return out;
+    }
+
+    // Applies a data object (from local storage, Firestore or an import) onto state.
+    // Anything missing from the object is left as-is, so old (tasks-only) data still loads.
+    function applyData(d) {
+      if (!d || typeof d !== 'object') return;
+      if (Array.isArray(d.tasks)) state.tasks = d.tasks.map(normalizeTask);
+      if (Array.isArray(d.notes)) state.notes = d.notes.map(normalizeNote);
+      if (d.settings && typeof d.settings === 'object') state.settings = clampSettings(d.settings);
+      if (d.draw && typeof d.draw === 'object') {
+        state.draw = {
+          date: String(d.draw.date || ''),
+          ids: Array.isArray(d.draw.ids) ? d.draw.ids.map(String) : [],
+          drawCount: parseInt(d.draw.drawCount, 10) || 1,
+          accentIndex: parseInt(d.draw.accentIndex, 10) || 0
+        };
+      }
+      if (d.activity && typeof d.activity === 'object') state.activity = mergeActivity(state.activity, d.activity);
+    }
+
+    function getPayload() {
+      // JSON round-trip drops undefined values, which Firestore would reject.
+      return JSON.parse(JSON.stringify({
+        tasks: state.tasks,
+        notes: state.notes,
+        settings: state.settings,
+        draw: state.draw,
+        activity: state.activity
+      }));
     }
 
     // ---------- Persistence (Firestore + Auth + localStorage Fallback) ----------
@@ -366,29 +687,36 @@
     function loadLocal() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          state.tasks = createSampleTasks();
-          saveLocal();
-        } else {
-          state.tasks = JSON.parse(raw);
+        if (raw) {
+          applyData(JSON.parse(raw));
+          return;
         }
+        // One-time migration from the original tasks-only format (kept in place as a backup).
+        const legacy = localStorage.getItem(STORAGE_KEY_V1);
+        if (legacy) {
+          const arr = JSON.parse(legacy);
+          state.tasks = Array.isArray(arr) ? arr.map(normalizeTask) : createSampleTasks().map(normalizeTask);
+        } else {
+          state.tasks = createSampleTasks().map(normalizeTask);
+        }
+        saveLocal();
       } catch (e) {
-        state.tasks = createSampleTasks();
+        state.tasks = createSampleTasks().map(normalizeTask);
       }
     }
 
     function saveLocal() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.tasks));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(getPayload()));
       } catch (e) {
         // Silent fallback if storage blocked
       }
     }
 
-    function persistTasks() {
+    function persist() {
       saveLocal();
       if (state.syncMode === 'firebase' && firebaseSync) {
-        firebaseSync.pushAll(state.tasks);
+        firebaseSync.pushAll(getPayload());
       }
     }
 
@@ -429,8 +757,7 @@
 
         signOutBtn.addEventListener('click', async () => {
           await signOut(auth);
-          modal.classList.add('hidden');
-          modal.classList.remove('flex');
+          closeSettings();
         });
 
         onAuthStateChanged(auth, (user) => {
@@ -445,9 +772,9 @@
             userEmailLabel.textContent = user.email || user.displayName || 'Signed in';
 
             firebaseSync = {
-              pushAll: async (tasks) => {
+              pushAll: async (payload) => {
                 try {
-                  await setDoc(docRef, { tasks, updatedAt: Date.now() }, { merge: true });
+                  await setDoc(docRef, { ...payload, updatedAt: Date.now() }, { merge: true });
                 } catch (err) {
                   console.warn('Sync write skipped:', err);
                 }
@@ -455,11 +782,12 @@
             };
 
             unsubscribeSnapshot = onSnapshot(docRef, (snap) => {
-              if (snap.exists() && Array.isArray(snap.data().tasks)) {
-                state.tasks = snap.data().tasks;
+              if (snap.exists()) {
+                // Older documents only contain `tasks`; applyData leaves notes/settings alone in that case.
+                applyData(snap.data());
                 saveLocal();
-                ensureDailyDraw();
-                render();
+                refreshDay();
+                renderSafe();
               }
             }, (err) => {
               console.warn('Sync listener error:', err);
@@ -486,73 +814,260 @@
       }
     }
 
+    // ---------- Themes ----------
+
+    function getThemes() {
+      const seen = new Map();
+      state.tasks.forEach(t => {
+        if (!t.completed && t.theme) {
+          const k = t.theme.toLowerCase();
+          if (!seen.has(k)) seen.set(k, t.theme);
+        }
+      });
+      return [...seen.values()].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+    }
+
+    // Reuse an existing theme's capitalization so "bathroom" and "Bathroom" stay one group.
+    function canonicalTheme(v) {
+      const c = cleanTheme(v);
+      if (!c) return '';
+      const hit = getThemes().find(t => t.toLowerCase() === c.toLowerCase());
+      return hit || c;
+    }
+
+    // ---------- Accents & presence ----------
+
+    function activeDayKeys() {
+      return Object.keys(state.activity.days).filter(k => {
+        const d = state.activity.days[k];
+        return d && ((d.o || 0) > 0 || (d.a || 0) > 0);
+      });
+    }
+
+    function daysHere() {
+      return activeDayKeys().length;
+    }
+
+    function getAccents() {
+      const n = daysHere();
+      return [...BASE_ACCENTS, ...UNLOCKS.filter(u => u.days <= n).map(u => u.accent)];
+    }
+
+    function currentAccent() {
+      const list = getAccents();
+      return list[state.draw.accentIndex % list.length];
+    }
+
+    function calcStreaks() {
+      const keys = activeDayKeys().sort();
+      let best = 0, run = 0, prev = null;
+      keys.forEach(k => {
+        run = (prev && dayDiff(prev, k) === 1) ? run + 1 : 1;
+        best = Math.max(best, run);
+        prev = k;
+      });
+      // Current run: count back from today (or yesterday, so mornings never show a "broken" run)
+      const set = new Set(keys);
+      const d = new Date();
+      if (!set.has(dayKey(d))) d.setDate(d.getDate() - 1);
+      let current = 0;
+      while (set.has(dayKey(d))) {
+        current += 1;
+        d.setDate(d.getDate() - 1);
+      }
+      return { current, best };
+    }
+
+    function totalOpens() {
+      return Object.values(state.activity.days).reduce((s, d) => s + ((d && d.o) || 0), 0);
+    }
+
+    function checkMilestone() {
+      const n = daysHere();
+      const reached = UNLOCKS.filter(u => u.days <= n);
+      const top = reached.length ? reached[reached.length - 1] : null;
+      if (top && top.days > (state.activity.milestoneSeen || 0)) {
+        state.activity.milestoneSeen = top.days;
+        showToast(`${top.days} days here. A new color joined your rotation: ${top.accent.label}.`);
+        saveLocal();
+      }
+    }
+
+    function todayActivity() {
+      const k = dayKey();
+      if (!state.activity.days[k]) state.activity.days[k] = { o: 0, a: 0 };
+      return state.activity.days[k];
+    }
+
+    function recordOpen() {
+      todayActivity().o += 1;
+      checkMilestone();
+      saveLocal();
+    }
+
+    function recordAction() {
+      todayActivity().a += 1;
+      checkMilestone();
+    }
+
     // ---------- Daily Draw (Anti-Habituation) ----------
 
     function getBacklogPool() {
       return state.tasks.filter(t => !t.completed && t.status === 'backlog');
     }
 
-    function ensureDailyDraw() {
-      const poolIds = new Set(getBacklogPool().map(t => t.id));
-      state.dailyDrawIds = state.dailyDrawIds.filter(id => poolIds.has(id));
-      if (state.dailyDrawIds.length === 0 && poolIds.size > 0) {
-        drawRandomBacklog(false);
+    // Picks `needed` backlog ids. `keep` ids are already in the draw; `avoid` ids are skipped if there are enough others.
+    function pickDraw(needed, keep = [], avoid = []) {
+      if (needed <= 0) return [];
+      const now = Date.now();
+      const pool = getBacklogPool().filter(t => !keep.includes(t.id));
+      // Items that recently "rested" sit out until their resurfacing date, then come back around.
+      let eligible = pool.filter(t => !t.resurfaceAfter || t.resurfaceAfter <= now);
+      if (eligible.length === 0) eligible = pool;
+      let fresh = eligible.filter(t => !avoid.includes(t.id));
+      if (fresh.length < needed) fresh = eligible.slice();
+      shuffleInPlace(fresh);
+
+      const picks = [];
+      const focus = state.settings.focusTheme;
+      const keepHasFocus = focus && keep.some(id => {
+        const t = state.tasks.find(x => x.id === id);
+        return t && t.theme === focus;
+      });
+      if (focus && !keepHasFocus) {
+        // One slot goes to the focus theme. Prefer an item that wasn't just shown, but repeat if the theme only has one.
+        const focusAll = shuffleInPlace(eligible.filter(t => t.theme === focus));
+        const f = focusAll.find(t => !avoid.includes(t.id)) || focusAll[0];
+        if (f) picks.push(f);
       }
+      for (const t of fresh) {
+        if (picks.length >= needed) break;
+        if (!picks.includes(t)) picks.push(t);
+      }
+      if (picks.length < needed) {
+        for (const t of shuffleInPlace(pool.slice())) {
+          if (picks.length >= needed) break;
+          if (!picks.includes(t)) picks.push(t);
+        }
+      }
+      return picks.slice(0, needed).map(t => t.id);
     }
 
-    function drawRandomBacklog(incrementVisual = true) {
+    // Keeps the draw stable for the whole day; returns true if anything changed.
+    function ensureDailyDraw() {
+      const today = dayKey();
+      const before = JSON.stringify(state.draw);
+      const poolIds = new Set(getBacklogPool().map(t => t.id));
+      const count = state.settings.drawCount;
+      let ids = state.draw.ids.filter(id => poolIds.has(id));
+
+      if (state.draw.date !== today) {
+        if (state.draw.date) {
+          state.draw.drawCount += 1;
+          state.draw.accentIndex = (state.draw.accentIndex + 1) % getAccents().length;
+        }
+        state.draw.date = today;
+        ids = [];
+      }
+      if (ids.length > count) ids = ids.slice(0, count);
+      if (ids.length < count && poolIds.size > 0) {
+        ids = ids.concat(pickDraw(count - ids.length, ids, []));
+      }
+      state.draw.ids = ids;
+      return JSON.stringify(state.draw) !== before;
+    }
+
+    function drawRandomBacklog() {
       const pool = getBacklogPool();
       if (pool.length === 0) {
-        state.dailyDrawIds = [];
+        state.draw.ids = [];
         render();
         return;
       }
-
-      let candidates = pool.filter(t => !state.dailyDrawIds.includes(t.id));
-      if (candidates.length < 2) candidates = [...pool];
-
-      for (let i = candidates.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
-      }
-
-      state.dailyDrawIds = candidates.slice(0, 2).map(t => t.id);
-
-      if (incrementVisual) {
-        state.drawCount += 1;
-        state.accentIndex = (state.accentIndex + 1) % DRAW_ACCENTS.length;
-        showToast('Fresh items drawn from Warehouse');
-      }
+      state.draw.ids = pickDraw(state.settings.drawCount, [], state.draw.ids);
+      state.draw.date = dayKey();
+      state.draw.drawCount += 1;
+      state.draw.accentIndex = (state.draw.accentIndex + 1) % getAccents().length;
+      showToast('Fresh items drawn from Warehouse');
+      persist();
       render();
+    }
+
+    // ---------- Zero-guilt aging ----------
+
+    // 'return' mode: Today items from earlier days quietly rest back in the Warehouse and sit out of the draw for a while.
+    function runAging() {
+      if (state.settings.aging !== 'return') return false;
+      const today = dayKey();
+      const now = Date.now();
+      const wait = state.settings.resurfaceDays * DAY_MS;
+      let changed = false;
+      state.tasks.forEach(t => {
+        if (t.status === 'today' && !t.completed && t.pinnedDay && t.pinnedDay < today) {
+          t.status = 'backlog';
+          t.restedAt = now;
+          t.restedSeen = false;
+          t.resurfaceAfter = now + wait;
+          delete t.pinnedDay;
+          changed = true;
+        }
+      });
+      return changed;
+    }
+
+    // 'ask' mode: items stay put, but we offer a one-tap check-in.
+    function getCarried() {
+      if (state.settings.aging !== 'ask') return [];
+      const today = dayKey();
+      return state.tasks.filter(t => t.status === 'today' && !t.completed && t.pinnedDay && t.pinnedDay < today);
+    }
+
+    function getRestedUnseen() {
+      return state.tasks.filter(t => t.status === 'backlog' && !t.completed && t.restedAt && t.restedSeen === false);
+    }
+
+    // Run on boot, on a new day, and after sync.
+    function refreshDay() {
+      const agingChanged = runAging();
+      const drawChanged = ensureDailyDraw();
+      if (agingChanged || drawChanged) persist();
     }
 
     // ---------- Task Actions ----------
 
-    function addTask(title, note, dest) {
+    function todayCount() {
+      return state.tasks.filter(t => !t.completed && t.status === 'today').length;
+    }
+
+    function addTask(title, note, theme, dest) {
       const cleanTitle = title.trim();
       if (!cleanTitle) return;
 
+      const cap = state.settings.todayCap;
       let finalDest = dest;
-      const pinnedCount = state.tasks.filter(t => !t.completed && t.status === 'today').length;
-      if (dest === 'today' && pinnedCount >= MAX_PINNED_TODAY) {
+      if (dest === 'today' && todayCount() >= cap) {
         finalDest = 'backlog';
-        showToast('Today is calm & full (5/5). Saved to Warehouse instead.');
+        showToast(`Today is calm & full (${cap}/${cap}). Saved to Warehouse instead.`);
       } else {
         showToast(finalDest === 'today' ? 'Pinned to Today' : 'Tucked into Warehouse');
       }
 
       const now = Date.now();
-      state.tasks.unshift({
+      const task = {
         id: uid(),
         title: cleanTitle,
         note: (note || '').trim(),
+        theme: canonicalTheme(theme),
         status: finalDest,
         completed: false,
         createdAt: now,
         lastTouchedAt: now
-      });
+      };
+      if (finalDest === 'today') task.pinnedDay = dayKey();
+      state.tasks.unshift(task);
 
-      persistTasks();
+      recordAction();
+      persist();
       ensureDailyDraw();
       render();
     }
@@ -564,100 +1079,360 @@
       t.lastTouchedAt = Date.now();
       if (t.completed) {
         showToast('Nice — one less thing on your mind.');
+        recordAction();
+      } else if (t.status === 'today') {
+        t.pinnedDay = dayKey();
       }
-      persistTasks();
+      persist();
       ensureDailyDraw();
       render();
     }
 
+    // Returns true if the move happened.
     function moveTask(id, newStatus) {
       const t = state.tasks.find(x => x.id === id);
-      if (!t) return;
+      if (!t) return false;
 
-      if (newStatus === 'today') {
-        const pinnedCount = state.tasks.filter(x => !x.completed && x.status === 'today').length;
-        if (pinnedCount >= MAX_PINNED_TODAY && t.status !== 'today') {
-          showToast('Today already has 5 pinned items. Complete or snooze one first.');
-          return;
+      if (newStatus === 'today' && t.status !== 'today') {
+        const cap = state.settings.todayCap;
+        if (todayCount() >= cap) {
+          showToast(`Today already has ${cap} pinned items. Complete or snooze one first.`);
+          return false;
         }
       }
 
       t.status = newStatus;
       t.lastTouchedAt = Date.now();
-      persistTasks();
+      if (newStatus === 'today') {
+        t.pinnedDay = dayKey();
+        delete t.resurfaceAfter;
+        t.restedSeen = true;
+      } else {
+        delete t.pinnedDay;
+      }
+      recordAction();
+      persist();
       ensureDailyDraw();
       render();
+      return true;
     }
 
-    function deleteTask(id) {
-      state.tasks = state.tasks.filter(x => x.id !== id);
-      persistTasks();
+    function deleteTask(id, message = 'Released without guilt.') {
+      const idx = state.tasks.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const [removed] = state.tasks.splice(idx, 1);
+      if (state.editingId === id) state.editingId = null;
+      persist();
       ensureDailyDraw();
+      render();
+      showToast(message, {
+        action: {
+          label: 'Undo',
+          run: () => {
+            state.tasks.splice(Math.min(idx, state.tasks.length), 0, removed);
+            persist();
+            ensureDailyDraw();
+            render();
+          }
+        }
+      });
+    }
+
+    function startEdit(id) {
+      state.editingNoteId = null;
+      state.editingId = id;
+      render();
+      focusEditField();
+    }
+
+    function focusEditField() {
+      setTimeout(() => {
+        // The same task can appear in two lists (e.g. Draw + Warehouse); focus the one that's actually visible.
+        const el = [...document.querySelectorAll('.edit-form [data-field="title"], .edit-form textarea')].find(x => x.offsetParent !== null);
+        if (el) {
+          el.focus();
+          const len = el.value.length;
+          try { el.setSelectionRange(len, len); } catch (e) {}
+        }
+      }, 0);
+    }
+
+    function cancelEdit() {
+      state.editingId = null;
+      state.editingNoteId = null;
+      render();
+      if (state.pendingRender) renderSafe();
+    }
+
+    function saveTaskEdit(id, form) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) { cancelEdit(); return; }
+      const title = form.querySelector('[data-field="title"]').value.trim();
+      if (!title) {
+        showToast('A task needs a title.');
+        return;
+      }
+      t.title = title;
+      t.note = form.querySelector('[data-field="note"]').value.trim();
+      t.theme = canonicalTheme(form.querySelector('[data-field="theme"]').value);
+      state.editingId = null;
+      recordAction();
+      persist();
+      render();
+      showToast('Saved');
+    }
+
+    // ---------- Note Actions ----------
+
+    function addNote(text) {
+      const clean = String(text || '').trim();
+      if (!clean) return false;
+      state.notes.unshift({ id: uid(), text: clean, createdAt: Date.now() });
+      recordAction();
+      persist();
+      render();
+      showToast('Noted');
+      return true;
+    }
+
+    function saveNoteEdit(id, form) {
+      const n = state.notes.find(x => x.id === id);
+      if (!n) { cancelEdit(); return; }
+      const text = form.querySelector('textarea').value.trim();
+      if (!text) {
+        showToast('A note needs some text. Use the X to let it go.');
+        return;
+      }
+      n.text = text;
+      state.editingNoteId = null;
+      recordAction();
+      persist();
+      render();
+      showToast('Saved');
+    }
+
+    function deleteNote(id) {
+      const idx = state.notes.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const [removed] = state.notes.splice(idx, 1);
+      if (state.editingNoteId === id) state.editingNoteId = null;
+      persist();
+      render();
+      showToast('Note released.', {
+        action: {
+          label: 'Undo',
+          run: () => {
+            state.notes.splice(Math.min(idx, state.notes.length), 0, removed);
+            persist();
+            render();
+          }
+        }
+      });
+    }
+
+    function noteToTask(id) {
+      const idx = state.notes.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const [removed] = state.notes.splice(idx, 1);
+      const lines = removed.text.split('\n').map(l => l.trim()).filter(Boolean);
+      const title = (lines[0] || 'Untitled').slice(0, 140);
+      const now = Date.now();
+      const task = {
+        id: uid(),
+        title,
+        note: lines.slice(1).join(' · ').slice(0, 280),
+        theme: '',
+        status: 'backlog',
+        completed: false,
+        createdAt: now,
+        lastTouchedAt: now
+      };
+      state.tasks.unshift(task);
+      recordAction();
+      persist();
+      ensureDailyDraw();
+      render();
+      showToast('Moved to the Warehouse as a task.', {
+        action: {
+          label: 'Undo',
+          run: () => {
+            state.tasks = state.tasks.filter(t => t.id !== task.id);
+            state.notes.splice(Math.min(idx, state.notes.length), 0, removed);
+            persist();
+            ensureDailyDraw();
+            render();
+          }
+        }
+      });
+    }
+
+    function setFocusTheme(theme) {
+      state.settings.focusTheme = theme || '';
+      persist();
+      showToast(theme ? `Daily Draw will lean toward “${theme}”.` : 'Focus cleared.');
       render();
     }
 
     // ---------- Rendering ----------
 
     function renderAccent() {
-      const accent = DRAW_ACCENTS[state.accentIndex];
+      const accent = currentAccent();
       const dot = document.getElementById('accent-dot');
       dot.className = `w-2.5 h-2.5 rounded-full transition-colors duration-500 ${accent.dot}`;
 
       const badge = document.getElementById('draw-accent-badge');
       badge.className = `text-[11px] font-medium px-2 py-0.5 rounded-full transition-colors duration-500 ${accent.badge}`;
-      badge.textContent = `${accent.label} · #${state.drawCount}`;
+      badge.textContent = `${accent.label} · #${state.draw.drawCount}`;
+    }
+
+    const CARD = 'bg-white dark:bg-nightcard rounded-2xl border';
+    const ICON_PENCIL = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>';
+    const ICON_X = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>';
+    const INPUT_CLS = 'w-full bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-700 rounded-lg px-2.5 py-1.5 text-sm outline-none focus:border-stone-400 dark:focus:border-stone-500';
+
+    function renderEditForm(task) {
+      return `
+        <form class="edit-form flex flex-col gap-2 w-full" data-id="${escapeHtml(task.id)}">
+          <input data-field="title" value="${escapeHtml(task.title)}" maxlength="200" placeholder="Task" class="${INPUT_CLS} font-medium" />
+          <input data-field="note" value="${escapeHtml(task.note)}" maxlength="400" placeholder="Note (optional)" class="${INPUT_CLS} text-xs" />
+          <input data-field="theme" value="${escapeHtml(task.theme || '')}" list="theme-options" maxlength="40" placeholder="Theme (optional)" class="${INPUT_CLS} text-xs" />
+          <div class="flex items-center justify-end gap-2 pt-0.5">
+            <button type="button" data-action="edit-cancel" class="text-[11px] px-2.5 py-1.5 rounded-lg text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-800 transition">Cancel</button>
+            <button type="submit" class="text-[11px] font-medium px-3 py-1.5 rounded-lg bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 hover:opacity-90 transition">Save</button>
+          </div>
+        </form>
+      `;
+    }
+
+    function themeChip(task) {
+      return task.theme
+        ? `<span class="inline-block text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-500 dark:text-stone-400 mr-1.5 align-middle">${escapeHtml(task.theme)}</span>`
+        : '';
     }
 
     function renderTaskRow(task, options = {}) {
-      const { isDraw = false, showPromote = false, accentBorder = '' } = options;
-      const age = getCalmAgeLabel(task);
+      const { isDraw = false, showPromote = false, accentBorder = '', hideTheme = false } = options;
+      const id = escapeHtml(task.id);
+      const borderCls = isDraw ? accentBorder : 'border-stone-200/80 dark:border-stone-800';
 
+      if (state.editingId === task.id) {
+        return `<div class="${CARD} ${borderCls} px-3.5 py-3">${renderEditForm(task)}</div>`;
+      }
+
+      const age = getCalmAgeLabel(task);
       return `
-        <div class="group bg-white dark:bg-nightcard rounded-2xl border ${isDraw ? accentBorder : 'border-stone-200/80 dark:border-stone-800'} px-3.5 py-3 flex items-start gap-3 transition hover:shadow-sm">
+        <div class="group ${CARD} ${borderCls} px-3.5 py-3 flex items-start gap-3 transition hover:shadow-sm">
           <button
-            onclick="window.appActions.toggleComplete('${task.id}')"
+            data-action="complete" data-id="${id}"
             title="Mark done"
             class="mt-0.5 w-5 h-5 rounded-full border-2 border-stone-300 dark:border-stone-600 flex items-center justify-center shrink-0 hover:border-stone-800 dark:hover:border-stone-200 transition"
           >
             ${task.completed ? '<span class="w-2.5 h-2.5 rounded-full bg-stone-800 dark:bg-stone-200"></span>' : ''}
           </button>
 
-          <div class="flex-1 min-w-0">
-            <div class="text-sm font-medium leading-snug ${task.completed ? 'line-through text-stone-400' : ''}">
-              ${escapeHtml(task.title)}
+          <div class="flex-1 min-w-0" data-dbl-edit="${id}">
+            <div class="text-sm font-medium leading-snug break-words ${task.completed ? 'line-through text-stone-400' : ''}">
+              ${hideTheme ? '' : themeChip(task)}${linkify(task.title)}
             </div>
-            ${task.note ? `<div class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">${escapeHtml(task.note)}</div>` : ''}
+            ${task.note ? `<div class="text-xs text-stone-500 dark:text-stone-400 mt-0.5 break-words">${linkify(task.note)}</div>` : ''}
             <div class="text-[11px] text-stone-400 dark:text-stone-500 mt-1.5">${age}</div>
           </div>
 
           <div class="flex items-center gap-1 shrink-0">
             ${showPromote ? `
-              <button onclick="window.appActions.moveTask('${task.id}', 'today')" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700 transition">
+              <button data-action="to-today" data-id="${id}" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700 transition">
                 Do Today
               </button>
             ` : `
               ${!task.completed && task.status === 'today' ? `
-                <button onclick="window.appActions.moveTask('${task.id}', 'backlog')" title="Move back to Warehouse" class="text-[11px] px-2 py-1 rounded-lg text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition">
+                <button data-action="to-backlog" data-id="${id}" title="Move back to Warehouse" class="text-[11px] px-2 py-1 rounded-lg text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition">
                   Snooze
                 </button>
               ` : ''}
             `}
-            <button onclick="window.appActions.deleteTask('${task.id}')" title="Let it go" class="p-1.5 rounded-lg text-stone-300 hover:text-stone-600 dark:text-stone-600 dark:hover:text-stone-300 transition">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-              </svg>
-            </button>
+            <button data-action="edit" data-id="${id}" title="Edit" class="p-1.5 rounded-lg text-stone-300 hover:text-stone-600 dark:text-stone-600 dark:hover:text-stone-300 transition">${ICON_PENCIL}</button>
+            <button data-action="delete" data-id="${id}" title="Let it go" class="p-1.5 rounded-lg text-stone-300 hover:text-stone-600 dark:text-stone-600 dark:hover:text-stone-300 transition">${ICON_X}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCarriedPanel(carried) {
+      const panel = document.getElementById('carried-panel');
+      if (carried.length === 0) {
+        panel.classList.add('hidden');
+        panel.innerHTML = '';
+        return;
+      }
+      panel.classList.remove('hidden');
+      panel.innerHTML = `
+        <div class="rounded-2xl border border-teal-200/70 dark:border-teal-900/50 bg-teal-50/40 dark:bg-teal-950/10 p-3.5 flex flex-col gap-2.5">
+          <p class="text-xs text-stone-600 dark:text-stone-300">From an earlier day. Still on for today?</p>
+          ${carried.map(t => {
+            const id = escapeHtml(t.id);
+            if (state.editingId === t.id) return `<div class="${CARD} border-stone-200/80 dark:border-stone-800 px-3.5 py-3">${renderEditForm(t)}</div>`;
+            return `
+              <div class="${CARD} border-stone-200/80 dark:border-stone-800 px-3.5 py-3 flex flex-col gap-2">
+                <div class="text-sm font-medium leading-snug break-words">${themeChip(t)}${linkify(t.title)}</div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button data-action="keep-today" data-id="${id}" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 hover:opacity-90 transition">Keep for today</button>
+                  <button data-action="rest-it" data-id="${id}" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700 transition">Rest it</button>
+                  <button data-action="delete" data-id="${id}" class="text-[11px] px-2.5 py-1 rounded-lg text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition">Let it go</button>
+                  <button data-action="edit" data-id="${id}" title="Edit" class="ml-auto p-1.5 rounded-lg text-stone-300 hover:text-stone-600 dark:text-stone-600 dark:hover:text-stone-300 transition">${ICON_PENCIL}</button>
+                </div>
+              </div>`;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderRestedBanner() {
+      const banner = document.getElementById('rested-banner');
+      const rested = getRestedUnseen();
+      if (rested.length === 0) {
+        banner.classList.add('hidden');
+        banner.innerHTML = '';
+        return;
+      }
+      banner.classList.remove('hidden');
+      const days = state.settings.resurfaceDays;
+      const when = days === 7 ? 'in about a week' : `in about ${days} days`;
+      banner.innerHTML = `
+        <div class="rounded-2xl border border-stone-200/80 dark:border-stone-800 bg-stone-50/70 dark:bg-stone-900/40 p-3.5 flex flex-col gap-2">
+          <p class="text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
+            ${rested.length === 1 ? 'One thing from earlier rested' : `${rested.length} things from earlier rested`} back in the Warehouse. No harm done. ${rested.length === 1 ? 'It' : 'They'}'ll be eligible for your Daily Draw again ${when}.
+          </p>
+          <div class="flex flex-col gap-1">
+            ${rested.slice(0, 5).map(t => `
+              <div class="flex items-center justify-between gap-2 text-xs text-stone-500 dark:text-stone-400">
+                <span class="truncate">${escapeHtml(t.title)}</span>
+                <button data-action="to-today" data-id="${escapeHtml(t.id)}" class="shrink-0 text-[11px] font-medium px-2 py-1 rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700 transition">Bring back</button>
+              </div>
+            `).join('')}
+            ${rested.length > 5 ? `<span class="text-[11px] text-stone-400">…and ${rested.length - 5} more</span>` : ''}
+          </div>
+          <div class="flex justify-end">
+            <button data-action="rested-ack" class="text-[11px] font-medium px-3 py-1.5 rounded-lg bg-stone-200/70 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-300/70 dark:hover:bg-stone-700 transition">Got it</button>
           </div>
         </div>
       `;
     }
 
     function renderToday() {
-      const mustItems = state.tasks.filter(t => !t.completed && t.status === 'today');
-      document.getElementById('must-limit-label').textContent = `${mustItems.length} / ${MAX_PINNED_TODAY} pinned`;
+      const cap = state.settings.todayCap;
+      const allToday = state.tasks.filter(t => !t.completed && t.status === 'today');
+      const carried = getCarried();
+      const carriedIds = new Set(carried.map(t => t.id));
+      const mustItems = allToday.filter(t => !carriedIds.has(t.id));
+
+      const label = document.getElementById('must-limit-label');
+      label.textContent = `${allToday.length} / ${cap} pinned`;
+
+      renderCarriedPanel(carried);
+      renderRestedBanner();
 
       const mustContainer = document.getElementById('today-must-list');
-      if (mustItems.length === 0) {
+      if (allToday.length === 0) {
         mustContainer.innerHTML = `
           <div class="rounded-2xl border border-dashed border-stone-300/80 dark:border-stone-800 py-6 text-center text-xs text-stone-400 dark:text-stone-500">
             Clear storefront. Add a Must Do above or pull one from the Daily Draw.
@@ -667,10 +1442,18 @@
         mustContainer.innerHTML = mustItems.map(t => renderTaskRow(t)).join('');
       }
 
-      const accent = DRAW_ACCENTS[state.accentIndex];
-      const drawItems = state.dailyDrawIds
+      const accent = currentAccent();
+      const drawItems = state.draw.ids
         .map(id => state.tasks.find(t => t.id === id && !t.completed && t.status === 'backlog'))
         .filter(Boolean);
+
+      const n = state.settings.drawCount;
+      const focus = state.settings.focusTheme;
+      document.getElementById('draw-blurb').textContent =
+        `${n === 1 ? 'One quiet item' : (n === 2 ? 'Two quiet items' : `${n} quiet items`)} rotated from your Warehouse so ${n === 1 ? 'it stays' : 'they stay'} visible without turning into wallpaper.`;
+      document.getElementById('focus-chip-wrap').innerHTML = focus
+        ? `<button data-action="clear-focus" title="Clear focus" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-500 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-700 transition">Focus: ${escapeHtml(focus)} ✕</button>`
+        : '';
 
       const drawContainer = document.getElementById('daily-draw-list');
       if (drawItems.length === 0) {
@@ -710,13 +1493,43 @@
 
       if (backlog.length === 0) {
         wrapper.innerHTML = `<div class="text-xs text-stone-400 text-center py-6">Nothing tucked away yet.</div>`;
-      } else {
-        wrapper.innerHTML = backlog.map(t => renderTaskRow(t, { showPromote: true })).join('');
+        return;
       }
+
+      const themes = getThemes();
+      if (themes.length === 0) {
+        wrapper.innerHTML = backlog.map(t => renderTaskRow(t, { showPromote: true })).join('');
+        return;
+      }
+
+      // Group by theme: focus theme first, then A–Z, then everything else.
+      const focus = state.settings.focusTheme;
+      const ordered = [...themes].sort((a, b) => (a === focus ? -1 : b === focus ? 1 : 0));
+      const groups = ordered.map(name => ({ name, items: backlog.filter(t => t.theme === name) })).filter(g => g.items.length);
+      const rest = backlog.filter(t => !t.theme);
+      if (rest.length) groups.push({ name: '', items: rest });
+
+      wrapper.innerHTML = groups.map(g => {
+        const isFocus = g.name && g.name === focus;
+        const header = g.name
+          ? `<div class="flex items-center justify-between gap-2 px-1 pt-2">
+               <h3 class="text-xs font-semibold text-stone-500 dark:text-stone-400">${escapeHtml(g.name)} <span class="font-normal opacity-60">${g.items.length}</span></h3>
+               <button data-action="${isFocus ? 'clear-focus' : 'set-focus'}" data-theme="${escapeHtml(g.name)}" class="text-[11px] font-medium px-2 py-1 rounded-lg ${isFocus ? 'bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300' : 'bg-stone-100 dark:bg-stone-800 text-stone-500 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-700'} transition">${isFocus ? 'Focused ✓' : 'Focus on this'}</button>
+             </div>`
+          : `<div class="px-1 pt-2"><h3 class="text-xs font-semibold text-stone-400 dark:text-stone-500">Everything else <span class="font-normal opacity-60">${g.items.length}</span></h3></div>`;
+        return header + g.items.map(t => renderTaskRow(t, { showPromote: true, hideTheme: !!g.name })).join('');
+      }).join('');
+    }
+
+    function getTriagePool() {
+      let pool = getBacklogPool();
+      if (state.triageTheme) pool = pool.filter(t => t.theme === state.triageTheme);
+      const key = t => Math.max(t.lastTouchedAt || 0, t.snoozedAt || 0);
+      return pool.sort((a, b) => key(a) - key(b)); // longest-resting first
     }
 
     function renderTriage() {
-      const pool = getBacklogPool();
+      const pool = getTriagePool();
       const container = document.getElementById('triage-card-container');
       const remainingEl = document.getElementById('triage-remaining');
 
@@ -725,101 +1538,341 @@
           <div class="bg-white dark:bg-nightcard rounded-3xl border border-stone-200 dark:border-stone-800 p-8 text-center shadow-sm">
             <div class="text-2xl mb-2">✦</div>
             <h3 class="text-sm font-medium">All caught up</h3>
-            <p class="text-xs text-stone-500 dark:text-stone-400 mt-1">Your Warehouse is clear. Nothing left to triage right now.</p>
+            <p class="text-xs text-stone-500 dark:text-stone-400 mt-1">${state.triageTheme ? 'Nothing left in this theme.' : 'Your Warehouse is clear. Nothing left to triage right now.'}</p>
           </div>
         `;
         remainingEl.textContent = '';
         return;
       }
 
-      const idx = state.triageIndex % pool.length;
-      const card = pool[idx];
-      const accent = DRAW_ACCENTS[state.accentIndex];
+      const card = pool[0];
+      const id = escapeHtml(card.id);
+      const accent = currentAccent();
 
-      container.innerHTML = `
-        <div class="card-enter bg-white dark:bg-nightcard rounded-3xl border ${accent.border} p-6 sm:p-7 shadow-sm flex flex-col gap-5">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-medium px-2.5 py-1 rounded-full ${accent.badge}">
-              ${getCalmAgeLabel(card)}
-            </span>
-            <span class="text-[11px] text-stone-400">${idx + 1} of ${pool.length}</span>
-          </div>
+      if (state.editingId === card.id) {
+        container.innerHTML = `<div class="bg-white dark:bg-nightcard rounded-3xl border ${accent.border} p-6 shadow-sm">${renderEditForm(card)}</div>`;
+      } else {
+        container.innerHTML = `
+          <div class="card-enter bg-white dark:bg-nightcard rounded-3xl border ${accent.border} p-6 sm:p-7 shadow-sm flex flex-col gap-5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-medium px-2.5 py-1 rounded-full ${accent.badge}">
+                ${getCalmAgeLabel(card)}
+              </span>
+              <button data-action="edit" data-id="${id}" title="Edit" class="p-1.5 rounded-lg text-stone-300 hover:text-stone-600 dark:text-stone-600 dark:hover:text-stone-300 transition">${ICON_PENCIL}</button>
+            </div>
 
-          <div class="py-4">
-            <h3 class="text-lg sm:text-xl font-medium leading-snug tracking-tight">${escapeHtml(card.title)}</h3>
-            ${card.note ? `<p class="text-sm text-stone-500 dark:text-stone-400 mt-2">${escapeHtml(card.note)}</p>` : ''}
-          </div>
+            <div class="py-4" data-dbl-edit="${id}">
+              ${card.theme ? `<div class="text-[11px] font-medium text-stone-400 dark:text-stone-500 mb-1.5">${escapeHtml(card.theme)}</div>` : ''}
+              <h3 class="text-lg sm:text-xl font-medium leading-snug tracking-tight break-words">${linkify(card.title)}</h3>
+              ${card.note ? `<p class="text-sm text-stone-500 dark:text-stone-400 mt-2 break-words">${linkify(card.note)}</p>` : ''}
+            </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
-            <button onclick="window.appActions.triageAction('${card.id}', 'today')" class="py-3 px-3 rounded-2xl text-xs font-semibold bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 hover:opacity-90 transition">
-              Do Today
-            </button>
-            <button onclick="window.appActions.triageAction('${card.id}', 'snooze')" class="py-3 px-3 rounded-2xl text-xs font-medium bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700 transition">
-              Snooze
-            </button>
-            <button onclick="window.appActions.triageAction('${card.id}', 'delete')" class="py-3 px-3 rounded-2xl text-xs font-medium border border-stone-200 dark:border-stone-700 text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-800/60 transition">
-              Let It Go
-            </button>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
+              <button data-action="triage-today" data-id="${id}" class="py-3 px-3 rounded-2xl text-xs font-semibold bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 hover:opacity-90 transition">
+                Do Today
+              </button>
+              <button data-action="triage-snooze" data-id="${id}" class="py-3 px-3 rounded-2xl text-xs font-medium bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700 transition">
+                Snooze
+              </button>
+              <button data-action="triage-delete" data-id="${id}" class="py-3 px-3 rounded-2xl text-xs font-medium border border-stone-200 dark:border-stone-700 text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-800/60 transition">
+                Let It Go
+              </button>
+            </div>
           </div>
-        </div>
+        `;
+      }
+
+      remainingEl.textContent = `${pool.length} quiet item${pool.length === 1 ? '' : 's'} waiting${state.triageTheme ? ' in this theme' : ' in Warehouse'}`;
+    }
+
+    function renderNotesList() {
+      document.getElementById('notes-count').textContent = state.notes.length;
+      const list = document.getElementById('notes-list');
+      const q = state.noteQuery.trim().toLowerCase();
+      const items = q ? state.notes.filter(n => n.text.toLowerCase().includes(q)) : state.notes;
+
+      if (state.notes.length === 0) {
+        list.innerHTML = `<div class="text-xs text-stone-400 text-center py-6">Nothing here yet. Jot down things you want to <em>know</em>, not things you need to <em>do</em>.</div>`;
+        return;
+      }
+      if (items.length === 0) {
+        list.innerHTML = `<div class="text-xs text-stone-400 text-center py-6">No notes match that search.</div>`;
+        return;
+      }
+
+      list.innerHTML = items.map(n => {
+        const id = escapeHtml(n.id);
+        if (state.editingNoteId === n.id) {
+          return `
+            <div class="${CARD} border-stone-200/80 dark:border-stone-800 p-3">
+              <form class="edit-form flex flex-col gap-2" data-note-id="${id}">
+                <textarea rows="3" maxlength="4000" class="${INPUT_CLS}">${escapeHtml(n.text)}</textarea>
+                <div class="flex items-center justify-end gap-2">
+                  <button type="button" data-action="edit-cancel" class="text-[11px] px-2.5 py-1.5 rounded-lg text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-800 transition">Cancel</button>
+                  <button type="submit" class="text-[11px] font-medium px-3 py-1.5 rounded-lg bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 hover:opacity-90 transition">Save</button>
+                </div>
+              </form>
+            </div>`;
+        }
+        const when = new Date(n.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+        return `
+          <div class="${CARD} border-stone-200/80 dark:border-stone-800 px-3.5 py-3 flex items-start gap-3 hover:shadow-sm transition">
+            <div class="flex-1 min-w-0" data-dbl-edit-note="${id}">
+              <div class="text-sm leading-relaxed whitespace-pre-wrap break-words">${linkify(n.text)}</div>
+              <div class="text-[11px] text-stone-400 dark:text-stone-500 mt-1.5">${when}</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button data-action="note-to-task" data-id="${id}" title="Turn into a task" class="text-[11px] px-2 py-1 rounded-lg text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition">Make task</button>
+              <button data-action="note-edit" data-id="${id}" title="Edit" class="p-1.5 rounded-lg text-stone-300 hover:text-stone-600 dark:text-stone-600 dark:hover:text-stone-300 transition">${ICON_PENCIL}</button>
+              <button data-action="note-delete" data-id="${id}" title="Let it go" class="p-1.5 rounded-lg text-stone-300 hover:text-stone-600 dark:text-stone-600 dark:hover:text-stone-300 transition">${ICON_X}</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderPresence() {
+      const el = document.getElementById('presence');
+      if (!state.settings.showPresence) {
+        el.classList.add('hidden');
+        return;
+      }
+      el.classList.remove('hidden');
+
+      const days = state.activity.days;
+      let dots = '';
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const rec = days[dayKey(d)];
+        const on = rec && ((rec.o || 0) > 0 || (rec.a || 0) > 0);
+        dots += `<span class="inline-block w-1.5 h-1.5 rounded-full ${on ? 'bg-stone-400 dark:bg-stone-500' : 'bg-stone-200 dark:bg-stone-800'}"></span>`;
+      }
+      const n = daysHere();
+      const { current } = calcStreaks();
+      const parts = [`${n} day${n === 1 ? '' : 's'} here`];
+      if (current >= 2) parts.push(`${current} in a row`);
+      el.innerHTML = `<div class="inline-flex items-center gap-1.5 mb-1.5">${dots}</div><div>${parts.join(' · ')}</div>`;
+    }
+
+    function renderPresenceStats() {
+      const el = document.getElementById('presence-stats');
+      const n = daysHere();
+      const { current, best } = calcStreaks();
+      const opens = totalOpens();
+      const next = UNLOCKS.find(u => u.days > n);
+      const unlocked = UNLOCKS.filter(u => u.days <= n);
+      el.innerHTML = `
+        <div>Opened ${opens} time${opens === 1 ? '' : 's'} on ${n} different day${n === 1 ? '' : 's'}.</div>
+        <div>Current run: ${current} day${current === 1 ? '' : 's'} · Best run: ${best} day${best === 1 ? '' : 's'}.</div>
+        <div class="mt-1">Colors earned: ${unlocked.length} of ${UNLOCKS.length}${unlocked.length ? ' (' + unlocked.map(u => escapeHtml(u.accent.label)).join(', ') + ')' : ''}.${next ? ` Next color at ${next.days} days.` : ' You have them all.'}</div>
+        <div class="mt-1 opacity-80">Days here only ever go up. Missing a day never resets anything.</div>
       `;
+    }
 
-      remainingEl.textContent = `${pool.length} quiet item${pool.length === 1 ? '' : 's'} waiting in Warehouse`;
+    // Keep dropdowns/datalists in sync with the themes in use (only touch the DOM when they change).
+    function renderThemeOptions() {
+      const themes = getThemes();
+      const setHtml = (el, html) => { if (el.innerHTML !== html) el.innerHTML = html; };
+
+      setHtml(document.getElementById('theme-options'), themes.map(t => `<option value="${escapeHtml(t)}"></option>`).join(''));
+
+      const triageWrap = document.getElementById('triage-theme-wrap');
+      const triageSel = document.getElementById('triage-theme');
+      if (state.triageTheme && !themes.includes(state.triageTheme)) state.triageTheme = '';
+      if (themes.length === 0) {
+        triageWrap.classList.add('hidden');
+      } else {
+        triageWrap.classList.remove('hidden');
+        setHtml(triageSel, `<option value="">All themes</option>` + themes.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join(''));
+        triageSel.value = state.triageTheme;
+      }
+
+      const focusSel = document.getElementById('set-focus-theme');
+      const focus = state.settings.focusTheme;
+      const opts = [...themes];
+      if (focus && !opts.includes(focus)) opts.push(focus);
+      setHtml(focusSel, `<option value="">None</option>` + opts.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join(''));
+      focusSel.value = focus;
+    }
+
+    function syncSettingsUI() {
+      const s = state.settings;
+      document.getElementById('set-today-cap').value = String(s.todayCap);
+      document.getElementById('set-draw-count').value = String(s.drawCount);
+      document.getElementById('set-aging').value = s.aging;
+      document.getElementById('set-resurface').value = String(s.resurfaceDays);
+      document.getElementById('set-presence').checked = s.showPresence;
+      document.getElementById('warn-today-cap').classList.toggle('hidden', s.todayCap <= RECOMMENDED_TODAY_MAX);
+      document.getElementById('warn-draw-count').classList.toggle('hidden', s.drawCount <= RECOMMENDED_DRAW_MAX);
+      document.getElementById('set-resurface').disabled = s.aging !== 'return';
+      document.getElementById('set-resurface').parentElement.classList.toggle('opacity-50', s.aging !== 'return');
+      renderPresenceStats();
+    }
+
+    function renderDestPills() {
+      document.querySelectorAll('.dest-pill').forEach(p => {
+        const active = p.dataset.dest === state.captureDest;
+        p.className = 'dest-pill px-2.5 py-1 rounded-lg text-[11px] font-medium transition ' + (active
+          ? 'bg-stone-900 text-white dark:bg-stone-200 dark:text-stone-900'
+          : 'bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-700');
+      });
+      const isNote = state.captureDest === 'note';
+      document.getElementById('capture-theme').classList.toggle('hidden', isNote);
+      document.getElementById('capture-input').placeholder = isNote ? 'Something to remember...' : 'Dump a thought or task...';
+      document.getElementById('capture-note').placeholder = isNote ? 'More detail (optional)...' : 'Optional short note...';
     }
 
     function render() {
+      state.pendingRender = false;
+      renderThemeOptions();
       renderAccent();
       renderToday();
       renderWarehouse();
       renderTriage();
+      renderNotesList();
+      renderPresence();
+      renderDestPills();
+      if (!document.getElementById('settings-modal').classList.contains('hidden')) syncSettingsUI();
 
-      ['today', 'warehouse', 'triage'].forEach(tab => {
+      ['today', 'warehouse', 'triage', 'notes'].forEach(tab => {
         const view = document.getElementById(`view-${tab}`);
         view.classList.toggle('hidden', state.activeTab !== tab);
+        view.classList.toggle('flex', state.activeTab === tab && tab !== 'today');
       });
 
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const isActive = btn.dataset.tab === state.activeTab;
-        btn.className = isActive
-          ? 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition bg-white dark:bg-nightcard shadow-sm text-stone-900 dark:text-stone-100'
-          : 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200';
+        const extra = btn.dataset.tab === 'triage' ? ' whitespace-nowrap' : '';
+        btn.className = (isActive
+          ? 'tab-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition bg-white dark:bg-nightcard shadow-sm text-stone-900 dark:text-stone-100'
+          : 'tab-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200') + extra;
       });
     }
 
-    window.appActions = {
-      toggleComplete,
-      moveTask,
-      deleteTask: (id) => {
-        deleteTask(id);
-        showToast('Released without guilt.');
-      },
-      triageAction: (id, action) => {
-        if (action === 'today') {
-          moveTask(id, 'today');
-          showToast('Moved to Today');
-        } else if (action === 'snooze') {
+    // Used when remote data arrives: don't wipe an edit that's in progress.
+    function renderSafe() {
+      if (state.editingId || state.editingNoteId) {
+        state.pendingRender = true;
+        return;
+      }
+      render();
+    }
+
+    // ---------- Event Delegation ----------
+
+    document.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-action]');
+      if (!el) return;
+      const id = el.dataset.id;
+      switch (el.dataset.action) {
+        case 'complete': toggleComplete(id); break;
+        case 'to-today': moveTask(id, 'today'); break;
+        case 'to-backlog': moveTask(id, 'backlog'); break;
+        case 'delete': deleteTask(id); break;
+        case 'edit': startEdit(id); break;
+        case 'edit-cancel': cancelEdit(); break;
+        case 'keep-today': {
           const t = state.tasks.find(x => x.id === id);
           if (t) {
-            t.lastTouchedAt = Date.now();
-            persistTasks();
+            t.pinnedDay = dayKey();
+            persist();
+            render();
+            showToast('Kept for today');
           }
-          state.triageIndex += 1;
-          showToast('Snoozed quietly');
-          render();
-        } else if (action === 'delete') {
-          deleteTask(id);
-          showToast('Let it go.');
+          break;
         }
+        case 'rest-it': {
+          const t = state.tasks.find(x => x.id === id);
+          if (t) {
+            t.status = 'backlog';
+            t.restedAt = Date.now();
+            t.restedSeen = true;
+            t.resurfaceAfter = Date.now() + state.settings.resurfaceDays * DAY_MS;
+            delete t.pinnedDay;
+            persist();
+            ensureDailyDraw();
+            render();
+            showToast('Rested in the Warehouse');
+          }
+          break;
+        }
+        case 'rested-ack':
+          state.tasks.forEach(t => { if (t.restedSeen === false) t.restedSeen = true; });
+          persist();
+          render();
+          break;
+        case 'set-focus': setFocusTheme(el.dataset.theme); break;
+        case 'clear-focus': setFocusTheme(''); break;
+        case 'triage-today':
+          if (moveTask(id, 'today')) showToast('Moved to Today');
+          break;
+        case 'triage-snooze': {
+          const t = state.tasks.find(x => x.id === id);
+          if (t) {
+            t.snoozedAt = Date.now(); // sends it to the back of the deck
+            persist();
+            showToast('Snoozed quietly');
+            render();
+          }
+          break;
+        }
+        case 'triage-delete': deleteTask(id, 'Let it go.'); break;
+        case 'note-edit':
+          state.editingId = null;
+          state.editingNoteId = id;
+          render();
+          focusEditField();
+          break;
+        case 'note-delete': deleteNote(id); break;
+        case 'note-to-task': noteToTask(id); break;
       }
-    };
+    });
 
-    // ---------- Event Listeners ----------
+    document.addEventListener('dblclick', (e) => {
+      if (e.target.closest('a')) return;
+      const t = e.target.closest('[data-dbl-edit]');
+      if (t) { startEdit(t.dataset.dblEdit); return; }
+      const n = e.target.closest('[data-dbl-edit-note]');
+      if (n) {
+        state.editingId = null;
+        state.editingNoteId = n.dataset.dblEditNote;
+        render();
+        focusEditField();
+      }
+    });
+
+    // Enter saves (native form submit); Esc cancels
+    document.addEventListener('submit', (e) => {
+      const form = e.target;
+      if (!form.classList || !form.classList.contains('edit-form')) return;
+      e.preventDefault();
+      if (form.dataset.noteId) saveNoteEdit(form.dataset.noteId, form);
+      else saveTaskEdit(form.dataset.id, form);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (state.editingId || state.editingNoteId) {
+        cancelEdit();
+      } else {
+        closeSettings();
+      }
+    });
+
+    // ---------- Capture, tabs, notes composer ----------
 
     document.getElementById('capture-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const input = document.getElementById('capture-input');
       const note = document.getElementById('capture-note');
-      addTask(input.value, note.value, state.captureDest);
+      const theme = document.getElementById('capture-theme');
+      if (state.captureDest === 'note') {
+        const text = [input.value.trim(), note.value.trim()].filter(Boolean).join('\n');
+        if (!addNote(text)) return;
+      } else {
+        if (!input.value.trim()) return;
+        addTask(input.value, note.value, theme.value, state.captureDest);
+      }
       input.value = '';
       note.value = '';
       input.focus();
@@ -828,12 +1881,7 @@
     document.querySelectorAll('.dest-pill').forEach(pill => {
       pill.addEventListener('click', () => {
         state.captureDest = pill.dataset.dest;
-        document.querySelectorAll('.dest-pill').forEach(p => {
-          const active = p.dataset.dest === state.captureDest;
-          p.className = active
-            ? 'dest-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-stone-900 text-white dark:bg-stone-200 dark:text-stone-900 transition'
-            : 'dest-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-700 transition';
-        });
+        renderDestPills();
       });
     });
 
@@ -844,7 +1892,7 @@
       });
     });
 
-    document.getElementById('shuffle-draw-btn').addEventListener('click', () => drawRandomBacklog(true));
+    document.getElementById('shuffle-draw-btn').addEventListener('click', () => drawRandomBacklog());
 
     document.getElementById('toggle-warehouse-list').addEventListener('click', () => {
       state.warehouseExpanded = !state.warehouseExpanded;
@@ -855,6 +1903,29 @@
       state.completedExpanded = !state.completedExpanded;
       renderToday();
     });
+
+    document.getElementById('triage-theme').addEventListener('change', (e) => {
+      state.triageTheme = e.target.value;
+      renderTriage();
+    });
+
+    const noteInput = document.getElementById('note-input');
+    function submitNoteComposer() {
+      if (addNote(noteInput.value)) noteInput.value = '';
+    }
+    document.getElementById('note-add-btn').addEventListener('click', submitNoteComposer);
+    noteInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        submitNoteComposer();
+      }
+    });
+    document.getElementById('note-search').addEventListener('input', (e) => {
+      state.noteQuery = e.target.value;
+      renderNotesList();
+    });
+
+    // ---------- Theme toggle ----------
 
     function applyTheme(dark) {
       document.documentElement.classList.toggle('dark', dark);
@@ -869,62 +1940,119 @@
       applyTheme(!document.documentElement.classList.contains('dark'));
     });
 
+    // ---------- Settings ----------
+
     const modal = document.getElementById('settings-modal');
-    document.getElementById('settings-btn').addEventListener('click', () => {
+    function openSettings() {
+      renderThemeOptions();
+      syncSettingsUI();
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-    });
-    document.getElementById('close-settings-btn').addEventListener('click', () => {
+    }
+    function closeSettings() {
       modal.classList.add('hidden');
       modal.classList.remove('flex');
-    });
+    }
+    document.getElementById('settings-btn').addEventListener('click', openSettings);
+    document.getElementById('close-settings-btn').addEventListener('click', closeSettings);
     modal.addEventListener('click', (e) => {
-      if (e.target === modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
+      if (e.target === modal) closeSettings();
     });
 
+    function updateSetting(patch, { redraw = false } = {}) {
+      state.settings = clampSettings({ ...state.settings, ...patch });
+      if (redraw) ensureDailyDraw();
+      persist();
+      render();
+      syncSettingsUI();
+    }
+
+    document.getElementById('set-today-cap').addEventListener('change', (e) => updateSetting({ todayCap: e.target.value }));
+    document.getElementById('set-draw-count').addEventListener('change', (e) => updateSetting({ drawCount: e.target.value }, { redraw: true }));
+    document.getElementById('set-focus-theme').addEventListener('change', (e) => updateSetting({ focusTheme: e.target.value }));
+    document.getElementById('set-aging').addEventListener('change', (e) => updateSetting({ aging: e.target.value }));
+    document.getElementById('set-resurface').addEventListener('change', (e) => updateSetting({ resurfaceDays: e.target.value }));
+    document.getElementById('set-presence').addEventListener('change', (e) => updateSetting({ showPresence: e.target.checked }));
+
     document.getElementById('export-json-btn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state.tasks, null, 2)], { type: 'application/json' });
+      const out = { app: 'stillness', version: 2, exportedAt: new Date().toISOString(), ...getPayload() };
+      const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `stillness-tasks-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `stillness-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('Exported JSON backup');
     });
 
     document.getElementById('import-json-input').addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
+      const input = e.target;
+      const file = input.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
           const parsed = JSON.parse(reader.result);
-          if (!Array.isArray(parsed)) throw new Error('Invalid format');
-          state.tasks = parsed;
-          persistTasks();
-          ensureDailyDraw();
+          if (Array.isArray(parsed)) {
+            // Legacy backup: a bare array of tasks. Notes and settings stay as they are.
+            state.tasks = parsed.map(normalizeTask);
+          } else if (parsed && typeof parsed === 'object' && Array.isArray(parsed.tasks)) {
+            applyData(parsed);
+          } else {
+            throw new Error('Invalid format');
+          }
+          state.editingId = null;
+          state.editingNoteId = null;
+          persist();
+          refreshDay();
           render();
-          modal.classList.add('hidden');
-          modal.classList.remove('flex');
-          showToast('Imported tasks successfully');
+          closeSettings();
+          showToast('Imported successfully');
         } catch (err) {
           showToast('Could not read that JSON file.');
         }
+        input.value = '';
       };
       reader.readAsText(file);
     });
 
-    document.getElementById('reset-samples-btn').addEventListener('click', () => {
-      state.tasks = createSampleTasks();
-      persistTasks();
-      drawRandomBacklog(false);
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+    // Restoring samples replaces your tasks, so it takes two taps.
+    const resetBtn = document.getElementById('reset-samples-btn');
+    let resetTimer;
+    resetBtn.addEventListener('click', () => {
+      if (!state.resetArmed) {
+        state.resetArmed = true;
+        resetBtn.textContent = 'Tap again to replace your tasks';
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => {
+          state.resetArmed = false;
+          resetBtn.textContent = 'Restore sample tasks';
+        }, 4000);
+        return;
+      }
+      clearTimeout(resetTimer);
+      state.resetArmed = false;
+      resetBtn.textContent = 'Restore sample tasks';
+      state.tasks = createSampleTasks().map(normalizeTask);
+      state.draw.ids = [];
+      ensureDailyDraw();
+      persist();
+      render();
+      closeSettings();
       showToast('Sample tasks restored');
+    });
+
+    // ---------- New day while the app stays open ----------
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return;
+      if (dayKey() !== lastSeenDay) {
+        lastSeenDay = dayKey();
+        recordOpen();
+        refreshDay();
+        renderSafe();
+      }
     });
 
     // ---------- Boot ----------
@@ -934,7 +2062,8 @@
     applyTheme(savedTheme ? savedTheme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches);
 
     loadLocal();
-    ensureDailyDraw();
+    recordOpen();
+    refreshDay();
     render();
     initOptionalFirebase();
   </script>
