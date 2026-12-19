@@ -1,0 +1,18 @@
+Core Principles That Actually Work for Your Brain
+If you end up adopting a new system—or building your own custom web app—these principles directly address the friction points you described:
+
+Separate the "Warehouse" from the "Storefront": Never let your low-urgency capture list sit in the same view as your daily action list. Dump everything you don't want to forget into a hidden backlog, but only expose 3 to 5 items in a clean "Today" storefront.
+
+Rotation Over Repetition (Anti-Habituation): Both digital notifications and physical sticky notes stop registering once they become predictable. Your brain filters them out as background wallpaper. A system that rotates which low-urgency items surface each day—or changes the visual presentation/color/location of reminders—keeps novelty high so you actually see them.
+
+Zero-Guilt Aging (Ephemeral vs. Evergreen): Most apps turn overdue items red, which spikes anxiety and triggers avoidance. Instead, use graceful decay or resurfacing: if a low-urgency task isn't done today, it shouldn't scream "OVERDUE!" tomorrow. It should quietly sink back into the backlog and gently resurface next week, or prompt a one-tap "Still care about this? / Drop it" check-in.
+
+Private, Shifting Visual Anchors: Since physical notes in shared family spaces get moved, tossed, or read by others, shift your "real-world" visual cues to personal, high-traffic digital surfaces that change daily—like a rotating Android home screen widget or lock screen message that stays private to you and avoids cluttering the house.
+
+
+General architecture: 
+The "Slot Machine" Resurfacer: Give every task a category (Urgent, Important, or Backlog/Someday). Every morning, your daily view shows your urgent items plus 1–2 randomly drawn Backlog items (like a daily card draw). Because it changes every day, you never become blind to it, and you never have to stare at a wall of 40 someday-tasks.
+
+A Swipe-to-Triage Deck: Instead of a scrolling list of overdue items, make your triage screen show one card at a time: Do Today | Snooze to Backlog | Kill It. When you can only see one item at a time, anxiety and paralysis drop dramatically.
+
+Dynamic Widget Delivery: Connect your web app (via a lightweight JSON endpoint or Tasker/webhook) to a rotating widget or custom notification on your phone that changes its visual style or phrasing so your brain treats it as fresh input rather than background noise.
