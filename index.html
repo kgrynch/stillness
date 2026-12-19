@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Stillness — Calm Bullet Tasks</title>
+  <!-- PWA -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Inter Font -->
@@ -55,6 +60,20 @@
   </style>
 </head>
 <body class="bg-paper text-ink dark:bg-night dark:text-stone-200 min-h-screen flex flex-col">
+
+  <!-- Google Sign-In Gate -->
+  <div id="auth-gate" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-paper dark:bg-night px-4 gap-4 text-center">
+    <div class="flex items-center gap-2.5">
+      <div class="w-3 h-3 rounded-full bg-teal-600"></div>
+      <h2 class="text-xl font-medium tracking-tight">stillness</h2>
+    </div>
+    <p id="auth-status" class="text-xs sm:text-sm text-stone-500 dark:text-stone-400 max-w-xs">
+      Sign in with your Google account to sync your tasks privately.
+    </p>
+    <button id="google-sign-in-btn" class="px-5 py-2.5 rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-sm font-medium shadow-sm hover:opacity-90 transition">
+      Sign in with Google
+    </button>
+  </div>
 
   <!-- Top Header -->
   <header class="w-full max-w-2xl mx-auto px-4 sm:px-6 pt-6 pb-3 flex items-center justify-between">
@@ -215,8 +234,18 @@
       </div>
 
       <p class="text-xs text-stone-500 dark:text-stone-400 mb-4 leading-relaxed">
-        Your tasks automatically save in your browser right now. To sync across devices, paste your Firebase config inside the script tag or export/import a JSON snapshot anytime.
+        Your tasks sync privately via Firebase when signed in, with an automatic local backup in your browser.
       </p>
+
+      <div id="account-info" class="hidden mb-4 p-3 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-[11px] text-stone-400">Signed in as</div>
+          <div id="user-email-label" class="text-xs font-medium truncate"></div>
+        </div>
+        <button id="sign-out-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-stone-200/70 dark:bg-stone-800 hover:bg-stone-300/70 dark:hover:bg-stone-700 transition shrink-0">
+          Sign out
+        </button>
+      </div>
 
       <div class="grid grid-cols-2 gap-2.5 mb-4">
         <button id="export-json-btn" class="px-3 py-2.5 rounded-xl text-xs font-medium bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 transition">
@@ -239,24 +268,14 @@
 
   <!-- Firebase + App Logic -->
   <script type="module">
-    /**
-     * ============================================================
-     * OPTIONAL FIREBASE / FIRESTORE SYNC CONFIGURATION
-     * ------------------------------------------------------------
-     * To sync across devices in real time, replace the placeholder
-     * values below with your Firebase project config, then reload.
-     * If left as placeholders, the app automatically falls back to
-     * localStorage with zero setup required.
-     * ============================================================
-     */
-const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyBnAAjtSHFVV3mQAmEy_DUMZqCzpiLUdLE",
-  authDomain: "stillness-tasks.firebaseapp.com",
-  projectId: "stillness-tasks",
-  storageBucket: "stillness-tasks.firebasestorage.app",
-  messagingSenderId: "148402449306",
-  appId: "1:148402449306:web:f7bdb0654487a864c1e823"
-};
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBnAAjtSHFVV3mQAmEy_DUMZqCzpiLUdLE",
+      authDomain: "stillness-tasks.firebaseapp.com",
+      projectId: "stillness-tasks",
+      storageBucket: "stillness-tasks.firebasestorage.app",
+      messagingSenderId: "148402449306",
+      appId: "1:148402449306:web:f7bdb0654487a864c1e823"
+    };
 
     const STORAGE_KEY = 'stillness_tasks_v1';
     const THEME_KEY = 'stillness_theme_v1';
@@ -303,7 +322,8 @@ const FIREBASE_CONFIG = {
       syncMode: 'local' // 'local' | 'firebase'
     };
 
-    let firebaseSync = null; // Holds Firestore helpers if configured
+    let firebaseSync = null;
+    let unsubscribeSnapshot = null;
 
     // ---------- Helpers ----------
 
@@ -311,7 +331,6 @@ const FIREBASE_CONFIG = {
       return 'id_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36);
     }
 
-    // Calm, zero-guilt aging label
     function getCalmAgeLabel(task) {
       const ref = task.lastTouchedAt || task.createdAt || Date.now();
       const days = Math.floor((Date.now() - ref) / DAY_MS);
@@ -342,7 +361,7 @@ const FIREBASE_CONFIG = {
         .replace(/"/g, '&quot;');
     }
 
-    // ---------- Persistence (Firestore Optional + localStorage Fallback) ----------
+    // ---------- Persistence (Firestore + Auth + localStorage Fallback) ----------
 
     function loadLocal() {
       try {
@@ -374,46 +393,96 @@ const FIREBASE_CONFIG = {
     }
 
     async function initOptionalFirebase() {
-      // Only attempt Firebase if user actually replaced placeholder API key
+      const authGate = document.getElementById('auth-gate');
+      const authStatus = document.getElementById('auth-status');
+      const signInBtn = document.getElementById('google-sign-in-btn');
+      const signOutBtn = document.getElementById('sign-out-btn');
+      const accountInfo = document.getElementById('account-info');
+      const userEmailLabel = document.getElementById('user-email-label');
+      const syncBadge = document.getElementById('sync-status');
+
       if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey === 'YOUR_API_KEY') {
-        document.getElementById('sync-status').textContent = 'Local';
+        authGate.classList.add('hidden');
+        syncBadge.textContent = 'Local';
         return;
       }
 
       try {
         const { initializeApp } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
         const { getFirestore, doc, setDoc, onSnapshot } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+        const { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
+
         const app = initializeApp(FIREBASE_CONFIG);
         const db = getFirestore(app);
+        const auth = getAuth(app);
+        const provider = new GoogleAuthProvider();
         const docRef = doc(db, 'stillness_sync', 'default_workspace');
 
-        firebaseSync = {
-          pushAll: async (tasks) => {
-            try {
-              await setDoc(docRef, { tasks, updatedAt: Date.now() }, { merge: true });
-            } catch (err) {
-              console.warn('Sync write skipped:', err);
-            }
+        signInBtn.addEventListener('click', async () => {
+          try {
+            authStatus.textContent = 'Opening Google Sign-In...';
+            await signInWithPopup(auth, provider);
+          } catch (err) {
+            authStatus.textContent = 'Sign-in failed: ' + err.message;
           }
-        };
-
-        onSnapshot(docRef, (snap) => {
-          if (snap.exists() && Array.isArray(snap.data().tasks)) {
-            state.tasks = snap.data().tasks;
-            saveLocal();
-            ensureDailyDraw();
-            render();
-          }
-        }, (err) => {
-          console.warn('Sync listener error:', err);
         });
 
-        state.syncMode = 'firebase';
-        const badge = document.getElementById('sync-status');
-        badge.textContent = 'Synced';
-        badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300';
+        signOutBtn.addEventListener('click', async () => {
+          await signOut(auth);
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        });
+
+        onAuthStateChanged(auth, (user) => {
+          if (unsubscribeSnapshot) {
+            unsubscribeSnapshot();
+            unsubscribeSnapshot = null;
+          }
+
+          if (user) {
+            authGate.classList.add('hidden');
+            accountInfo.classList.remove('hidden');
+            userEmailLabel.textContent = user.email || user.displayName || 'Signed in';
+
+            firebaseSync = {
+              pushAll: async (tasks) => {
+                try {
+                  await setDoc(docRef, { tasks, updatedAt: Date.now() }, { merge: true });
+                } catch (err) {
+                  console.warn('Sync write skipped:', err);
+                }
+              }
+            };
+
+            unsubscribeSnapshot = onSnapshot(docRef, (snap) => {
+              if (snap.exists() && Array.isArray(snap.data().tasks)) {
+                state.tasks = snap.data().tasks;
+                saveLocal();
+                ensureDailyDraw();
+                render();
+              }
+            }, (err) => {
+              console.warn('Sync listener error:', err);
+              syncBadge.textContent = 'Offline';
+              syncBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300';
+            });
+
+            state.syncMode = 'firebase';
+            syncBadge.textContent = 'Synced';
+            syncBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300';
+          } else {
+            state.syncMode = 'local';
+            firebaseSync = null;
+            accountInfo.classList.add('hidden');
+            authGate.classList.remove('hidden');
+            authStatus.textContent = 'Sign in with your Google account to sync your tasks privately.';
+            syncBadge.textContent = 'Local';
+            syncBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-stone-200/70 dark:bg-stone-800 text-stone-500 dark:text-stone-400';
+          }
+        });
       } catch (err) {
         console.warn('Falling back to local storage:', err);
+        authGate.classList.add('hidden');
       }
     }
 
@@ -439,11 +508,9 @@ const FIREBASE_CONFIG = {
         return;
       }
 
-      // Prefer items not currently drawn so redraw actually rotates them
       let candidates = pool.filter(t => !state.dailyDrawIds.includes(t.id));
       if (candidates.length < 2) candidates = [...pool];
 
-      // Fisher-Yates shuffle
       for (let i = candidates.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
@@ -600,7 +667,6 @@ const FIREBASE_CONFIG = {
         mustContainer.innerHTML = mustItems.map(t => renderTaskRow(t)).join('');
       }
 
-      // Daily Draw
       const accent = DRAW_ACCENTS[state.accentIndex];
       const drawItems = state.dailyDrawIds
         .map(id => state.tasks.find(t => t.id === id && !t.completed && t.status === 'backlog'))
@@ -619,7 +685,6 @@ const FIREBASE_CONFIG = {
           .join('');
       }
 
-      // Completed section
       const completedItems = state.tasks.filter(t => t.completed);
       const compSection = document.getElementById('completed-section');
       const compList = document.getElementById('completed-list');
@@ -667,7 +732,6 @@ const FIREBASE_CONFIG = {
         return;
       }
 
-      // Wrap index safely
       const idx = state.triageIndex % pool.length;
       const card = pool[idx];
       const accent = DRAW_ACCENTS[state.accentIndex];
@@ -709,7 +773,6 @@ const FIREBASE_CONFIG = {
       renderWarehouse();
       renderTriage();
 
-      // Switch visible view
       ['today', 'warehouse', 'triage'].forEach(tab => {
         const view = document.getElementById(`view-${tab}`);
         view.classList.toggle('hidden', state.activeTab !== tab);
@@ -723,7 +786,6 @@ const FIREBASE_CONFIG = {
       });
     }
 
-    // Expose actions for inline card buttons
     window.appActions = {
       toggleComplete,
       moveTask,
@@ -753,7 +815,6 @@ const FIREBASE_CONFIG = {
 
     // ---------- Event Listeners ----------
 
-    // Capture Form
     document.getElementById('capture-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const input = document.getElementById('capture-input');
@@ -764,7 +825,6 @@ const FIREBASE_CONFIG = {
       input.focus();
     });
 
-    // Destination pills
     document.querySelectorAll('.dest-pill').forEach(pill => {
       pill.addEventListener('click', () => {
         state.captureDest = pill.dataset.dest;
@@ -777,7 +837,6 @@ const FIREBASE_CONFIG = {
       });
     });
 
-    // Tabs
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         state.activeTab = btn.dataset.tab;
@@ -785,22 +844,18 @@ const FIREBASE_CONFIG = {
       });
     });
 
-    // Shuffle Daily Draw
     document.getElementById('shuffle-draw-btn').addEventListener('click', () => drawRandomBacklog(true));
 
-    // Toggle Warehouse List
     document.getElementById('toggle-warehouse-list').addEventListener('click', () => {
       state.warehouseExpanded = !state.warehouseExpanded;
       renderWarehouse();
     });
 
-    // Toggle Completed List
     document.getElementById('toggle-completed-btn').addEventListener('click', () => {
       state.completedExpanded = !state.completedExpanded;
       renderToday();
     });
 
-    // Theme Toggle
     function applyTheme(dark) {
       document.documentElement.classList.toggle('dark', dark);
       const icon = document.getElementById('theme-icon');
@@ -814,7 +869,6 @@ const FIREBASE_CONFIG = {
       applyTheme(!document.documentElement.classList.contains('dark'));
     });
 
-    // Settings Modal
     const modal = document.getElementById('settings-modal');
     document.getElementById('settings-btn').addEventListener('click', () => {
       modal.classList.remove('hidden');
@@ -831,7 +885,6 @@ const FIREBASE_CONFIG = {
       }
     });
 
-    // Export JSON
     document.getElementById('export-json-btn').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(state.tasks, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -843,7 +896,6 @@ const FIREBASE_CONFIG = {
       showToast('Exported JSON backup');
     });
 
-    // Import JSON
     document.getElementById('import-json-input').addEventListener('change', (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -866,7 +918,6 @@ const FIREBASE_CONFIG = {
       reader.readAsText(file);
     });
 
-    // Restore Samples
     document.getElementById('reset-samples-btn').addEventListener('click', () => {
       state.tasks = createSampleTasks();
       persistTasks();
@@ -886,6 +937,17 @@ const FIREBASE_CONFIG = {
     ensureDailyDraw();
     render();
     initOptionalFirebase();
+  </script>
+
+  <!-- Register Service Worker for PWA -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.warn('Service worker registration failed:', err);
+        });
+      });
+    }
   </script>
 </body>
 </html>
