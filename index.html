@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stillness — Calm Bullet Tasks</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            paper: '#faf9f6',
+            ink: '#1f2328',
+            night: '#141517',
+            nightcard: '#1c1e22',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Smooth subtle transitions for anti-habituation & card triage */
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .fade-in {
+      animation: fadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card-enter {
+      animation: cardEnter 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes cardEnter {
+      from { opacity: 0; transform: scale(0.97) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(120, 120, 120, 0.25); border-radius: 999px; }
+  </style>
+</head>
+<body class="bg-paper text-ink dark:bg-night dark:text-stone-200 min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="w-full max-w-2xl mx-auto px-4 sm:px-6 pt-6 pb-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div id="accent-dot" class="w-2.5 h-2.5 rounded-full transition-colors duration-500 bg-teal-600"></div>
+      <h1 class="text-lg font-medium tracking-tight">stillness</h1>
+      <span id="sync-status" class="text-[11px] px-2 py-0.5 rounded-full bg-stone-200/70 dark:bg-stone-800 text-stone-500 dark:text-stone-400">Local</span>
+    </div>
+
+    <div class="flex items-center gap-1.5">
+      <button id="theme-toggle" title="Toggle Dark/Light Mode" class="p-2 rounded-xl text-stone-500 hover:bg-stone-200/60 dark:hover:bg-stone-800 transition">
+        <!-- Sun/Moon icon updated by JS -->
+        <svg id="theme-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+        </svg>
+      </button>
+      <button id="settings-btn" title="Sync & Backup" class="p-2 rounded-xl text-stone-500 hover:bg-stone-200/60 dark:hover:bg-stone-800 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33h.01a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51h.01a1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v.01a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="w-full max-w-2xl mx-auto px-4 sm:px-6 pb-20 flex-1 flex flex-col gap-5">
+
+    <!-- Quick Capture Bar (Always Visible) -->
+    <form id="capture-form" class="bg-white dark:bg-nightcard rounded-2xl p-2 shadow-sm border border-stone-200/80 dark:border-stone-800 flex flex-col gap-2">
+      <div class="flex items-center gap-2">
+        <span class="text-stone-400 pl-2 text-lg leading-none">•</span>
+        <input
+          id="capture-input"
+          type="text"
+          autocomplete="off"
+          placeholder="Dump a thought or task..."
+          class="flex-1 bg-transparent py-2 text-sm sm:text-base outline-none placeholder:text-stone-400 dark:placeholder:text-stone-500"
+        />
+        <button type="submit" class="px-3.5 py-2 rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-xs sm:text-sm font-medium hover:opacity-90 transition shrink-0">
+          Add
+        </button>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 px-2 pb-1 border-t border-stone-100 dark:border-stone-800/80 pt-2">
+        <input
+          id="capture-note"
+          type="text"
+          autocomplete="off"
+          placeholder="Optional short note..."
+          class="flex-1 min-w-[140px] bg-transparent text-xs outline-none text-stone-500 dark:text-stone-400 placeholder:text-stone-400/70"
+        />
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-dest="backlog" class="dest-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-stone-900 text-white dark:bg-stone-200 dark:text-stone-900 transition">
+            Someday / Backlog
+          </button>
+          <button type="button" data-dest="today" class="dest-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-700 transition">
+            Must Do (Today)
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex items-center gap-1.5 bg-stone-200/50 dark:bg-stone-900/70 p-1 rounded-2xl w-fit">
+      <button data-tab="today" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition bg-white dark:bg-nightcard shadow-sm text-stone-900 dark:text-stone-100">
+        Today
+      </button>
+      <button data-tab="warehouse" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200">
+        Warehouse <span id="warehouse-count" class="ml-1 text-[11px] opacity-60">0</span>
+      </button>
+      <button data-tab="triage" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200">
+        Triage Deck
+      </button>
+    </nav>
+
+    <!-- VIEW 1: TODAY (THE STOREFRONT) -->
+    <section id="view-today" class="flex flex-col gap-6 fade-in">
+      <!-- Pinned Must-Dos (Max 5) -->
+      <div>
+        <div class="flex items-center justify-between mb-2.5 px-1">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500">Must Do Today</h2>
+          <span id="must-limit-label" class="text-[11px] text-stone-400 dark:text-stone-500">0 / 5 pinned</span>
+        </div>
+        <div id="today-must-list" class="flex flex-col gap-2"></div>
+      </div>
+
+      <!-- Daily Draw (Anti-Habituation Rotating Resurfacer) -->
+      <div class="pt-2 border-t border-stone-200/70 dark:border-stone-800/80">
+        <div class="flex items-center justify-between mb-3 px-1 gap-2 flex-wrap">
+          <div class="flex items-center gap-2">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500">Daily Draw</h2>
+            <span id="draw-accent-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full transition-colors duration-500 bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300">
+              Fresh look #1
+            </span>
+          </div>
+          <button id="shuffle-draw-btn" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-xl bg-white dark:bg-nightcard border border-stone-200 dark:border-stone-700 hover:bg-stone-50 dark:hover:bg-stone-800 transition shadow-sm">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            Shuffle / Redraw
+          </button>
+        </div>
+        <p class="text-xs text-stone-400 dark:text-stone-500 px-1 mb-3">
+          Two quiet items rotated from your Warehouse so they stay visible without turning into wallpaper.
+        </p>
+        <div id="daily-draw-list" class="flex flex-col gap-2.5"></div>
+      </div>
+
+      <!-- Completed Today (Quiet, Collapsed) -->
+      <div id="completed-section" class="hidden pt-2">
+        <button id="toggle-completed-btn" class="text-xs text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 px-1 mb-2 flex items-center gap-1.5 transition">
+          <span id="completed-chevron">▸</span>
+          <span id="completed-count-label">Completed (0)</span>
+        </button>
+        <div id="completed-list" class="hidden flex-col gap-1.5 opacity-60"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: WAREHOUSE (THE BACKLOG) -->
+    <section id="view-warehouse" class="hidden flex-col gap-4 fade-in">
+      <div class="bg-white dark:bg-nightcard rounded-2xl border border-stone-200/80 dark:border-stone-800 p-4 flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-medium">The Warehouse</h2>
+          <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Safe storage for everything you don't want to forget, hidden from your daily storefront.</p>
+        </div>
+        <button id="toggle-warehouse-list" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 transition shrink-0">
+          Show list
+        </button>
+      </div>
+      <div id="warehouse-list-wrapper" class="hidden flex-col gap-2"></div>
+    </section>
+
+    <!-- VIEW 3: TRIAGE DECK (ONE CARD AT A TIME) -->
+    <section id="view-triage" class="hidden flex-col items-center gap-5 fade-in py-2">
+      <div class="text-center max-w-sm">
+        <h2 class="text-sm font-medium">Zero-Guilt Triage</h2>
+        <p class="text-xs text-stone-500 dark:text-stone-400 mt-1">One item at a time. No red overdue badges, no wall of shame.</p>
+      </div>
+      <div id="triage-card-container" class="w-full max-w-md"></div>
+      <p id="triage-remaining" class="text-[11px] text-stone-400 dark:text-stone-500"></p>
+    </section>
+
+  </main>
+
+  <!-- Toast Message Box (No alert()) -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-xl bg-stone-900 text-stone-100 dark:bg-stone-100 dark:text-stone-900 text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-300 z-50"></div>
+
+  <!-- Settings / Sync & Backup Modal -->
+  <div id="settings-modal" class="fixed inset-0 bg-black/40 backdrop-blur-[2px] hidden items-center justify-center p-4 z-40">
+    <div class="bg-white dark:bg-nightcard border border-stone-200 dark:border-stone-800 rounded-2xl w-full max-w-md p-5 shadow-xl fade-in">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-semibold">Sync & Data Backup</h3>
+        <button id="close-settings-btn" class="p-1.5 rounded-lg text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <p class="text-xs text-stone-500 dark:text-stone-400 mb-4 leading-relaxed">
+        Your tasks automatically save in your browser right now. To sync across devices, paste your Firebase config inside the script tag or export/import a JSON snapshot anytime.
+      </p>
+
+      <div class="grid grid-cols-2 gap-2.5 mb-4">
+        <button id="export-json-btn" class="px-3 py-2.5 rounded-xl text-xs font-medium bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 transition">
+          Export JSON
+        </button>
+        <label class="px-3 py-2.5 rounded-xl text-xs font-medium bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 transition text-center cursor-pointer">
+          Import JSON
+          <input id="import-json-input" type="file" accept="application/json" class="hidden" />
+        </label>
+      </div>
+
+      <div class="border-t border-stone-200 dark:border-stone-800 pt-3 flex items-center justify-between">
+        <span class="text-[11px] text-stone-400">Want a fresh start?</span>
+        <button id="reset-samples-btn" class="text-[11px] font-medium text-stone-500 hover:text-stone-900 dark:hover:text-stone-200 underline underline-offset-2">
+          Restore sample tasks
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase + App Logic -->
+  <script type="module">
+    /**
+     * ============================================================
+     * OPTIONAL FIREBASE / FIRESTORE SYNC CONFIGURATION
+     * ------------------------------------------------------------
+     * To sync across devices in real time, replace the placeholder
+     * values below with your Firebase project config, then reload.
+     * If left as placeholders, the app automatically falls back to
+     * localStorage with zero setup required.
+     * ============================================================
+     */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBnAAjtSHFVV3mQAmEy_DUMZqCzpiLUdLE",
+  authDomain: "stillness-tasks.firebaseapp.com",
+  projectId: "stillness-tasks",
+  storageBucket: "stillness-tasks.firebasestorage.app",
+  messagingSenderId: "148402449306",
+  appId: "1:148402449306:web:f7bdb0654487a864c1e823"
+};
+
+    const STORAGE_KEY = 'stillness_tasks_v1';
+    const THEME_KEY = 'stillness_theme_v1';
+    const MAX_PINNED_TODAY = 5;
+
+    // Rotating accent palettes for anti-habituation on every Daily Draw shuffle
+    const DRAW_ACCENTS = [
+      { label: 'Calm Teal',    dot: 'bg-teal-600',    badge: 'bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300', border: 'border-teal-200/80 dark:border-teal-900/60' },
+      { label: 'Warm Amber',   dot: 'bg-amber-500',   badge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300', border: 'border-amber-200/80 dark:border-amber-900/60' },
+      { label: 'Soft Indigo',  dot: 'bg-indigo-500',  badge: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300', border: 'border-indigo-200/80 dark:border-indigo-900/60' },
+      { label: 'Sage Green',   dot: 'bg-emerald-600', badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300', border: 'border-emerald-200/80 dark:border-emerald-900/60' },
+      { label: 'Muted Rose',   dot: 'bg-rose-500',    badge: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300', border: 'border-rose-200/80 dark:border-rose-900/60' },
+      { label: 'Slate Blue',   dot: 'bg-sky-600',     badge: 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300', border: 'border-sky-200/80 dark:border-sky-900/60' }
+    ];
+
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
+    // Starter sample data so Daily Draw and Triage Deck shine immediately
+    function createSampleTasks() {
+      const now = Date.now();
+      return [
+        { id: 't1', title: 'Reply to dentist about Tuesday slot', note: 'Before 3pm if possible', status: 'today', completed: false, createdAt: now - 1 * DAY_MS, lastTouchedAt: now - 1 * DAY_MS },
+        { id: 't2', title: 'Pay electric bill', note: 'Auto-pay confirmation screenshot', status: 'today', completed: false, createdAt: now - 2 * DAY_MS, lastTouchedAt: now - 1 * DAY_MS },
+        { id: 'b1', title: 'Organize the kitchen junk drawer', note: 'Just the batteries and twist ties', status: 'backlog', completed: false, createdAt: now - 6 * DAY_MS, lastTouchedAt: now - 6 * DAY_MS },
+        { id: 'b2', title: 'Back up phone photos from last quarter', note: 'Drag into cloud folder', status: 'backlog', completed: false, createdAt: now - 11 * DAY_MS, lastTouchedAt: now - 9 * DAY_MS },
+        { id: 'b3', title: 'Buy replacement water filter', note: 'Check fridge model # inside door', status: 'backlog', completed: false, createdAt: now - 4 * DAY_MS, lastTouchedAt: now - 4 * DAY_MS },
+        { id: 'b4', title: 'Read that saved article on calm software', note: 'In browser bookmarks', status: 'backlog', completed: false, createdAt: now - 14 * DAY_MS, lastTouchedAt: now - 14 * DAY_MS },
+        { id: 'b5', title: 'Tighten loose screw on desk chair', note: 'Allen wrench is in the closet shelf', status: 'backlog', completed: false, createdAt: now - 8 * DAY_MS, lastTouchedAt: now - 8 * DAY_MS },
+        { id: 'b6', title: 'Cancel unused streaming free trial', note: 'Check email for renewal date', status: 'backlog', completed: false, createdAt: now - 3 * DAY_MS, lastTouchedAt: now - 3 * DAY_MS }
+      ];
+    }
+
+    // Application State
+    let state = {
+      tasks: [],
+      activeTab: 'today',
+      captureDest: 'backlog',
+      dailyDrawIds: [],
+      drawCount: 1,
+      accentIndex: 0,
+      warehouseExpanded: false,
+      completedExpanded: false,
+      triageIndex: 0,
+      syncMode: 'local' // 'local' | 'firebase'
+    };
+
+    let firebaseSync = null; // Holds Firestore helpers if configured
+
+    // ---------- Helpers ----------
+
+    function uid() {
+      return 'id_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36);
+    }
+
+    // Calm, zero-guilt aging label
+    function getCalmAgeLabel(task) {
+      const ref = task.lastTouchedAt || task.createdAt || Date.now();
+      const days = Math.floor((Date.now() - ref) / DAY_MS);
+      if (days <= 0) return 'Fresh today';
+      if (days === 1) return 'Resting for 1 day';
+      if (days <= 6) return `Resting for ${days} days`;
+      return 'Ready when you are';
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'pointer-events-none');
+      el.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0', 'pointer-events-none');
+      }, 2200);
+    }
+
+    function escapeHtml(str = '') {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ---------- Persistence (Firestore Optional + localStorage Fallback) ----------
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          state.tasks = createSampleTasks();
+          saveLocal();
+        } else {
+          state.tasks = JSON.parse(raw);
+        }
+      } catch (e) {
+        state.tasks = createSampleTasks();
+      }
+    }
+
+    function saveLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.tasks));
+      } catch (e) {
+        // Silent fallback if storage blocked
+      }
+    }
+
+    function persistTasks() {
+      saveLocal();
+      if (state.syncMode === 'firebase' && firebaseSync) {
+        firebaseSync.pushAll(state.tasks);
+      }
+    }
+
+    async function initOptionalFirebase() {
+      // Only attempt Firebase if user actually replaced placeholder API key
+      if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey === 'YOUR_API_KEY') {
+        document.getElementById('sync-status').textContent = 'Local';
+        return;
+      }
+
+      try {
+        const { initializeApp } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
+        const { getFirestore, doc, setDoc, onSnapshot } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+        const app = initializeApp(FIREBASE_CONFIG);
+        const db = getFirestore(app);
+        const docRef = doc(db, 'stillness_sync', 'default_workspace');
+
+        firebaseSync = {
+          pushAll: async (tasks) => {
+            try {
+              await setDoc(docRef, { tasks, updatedAt: Date.now() }, { merge: true });
+            } catch (err) {
+              console.warn('Sync write skipped:', err);
+            }
+          }
+        };
+
+        onSnapshot(docRef, (snap) => {
+          if (snap.exists() && Array.isArray(snap.data().tasks)) {
+            state.tasks = snap.data().tasks;
+            saveLocal();
+            ensureDailyDraw();
+            render();
+          }
+        }, (err) => {
+          console.warn('Sync listener error:', err);
+        });
+
+        state.syncMode = 'firebase';
+        const badge = document.getElementById('sync-status');
+        badge.textContent = 'Synced';
+        badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300';
+      } catch (err) {
+        console.warn('Falling back to local storage:', err);
+      }
+    }
+
+    // ---------- Daily Draw (Anti-Habituation) ----------
+
+    function getBacklogPool() {
+      return state.tasks.filter(t => !t.completed && t.status === 'backlog');
+    }
+
+    function ensureDailyDraw() {
+      const poolIds = new Set(getBacklogPool().map(t => t.id));
+      state.dailyDrawIds = state.dailyDrawIds.filter(id => poolIds.has(id));
+      if (state.dailyDrawIds.length === 0 && poolIds.size > 0) {
+        drawRandomBacklog(false);
+      }
+    }
+
+    function drawRandomBacklog(incrementVisual = true) {
+      const pool = getBacklogPool();
+      if (pool.length === 0) {
+        state.dailyDrawIds = [];
+        render();
+        return;
+      }
+
+      // Prefer items not currently drawn so redraw actually rotates them
+      let candidates = pool.filter(t => !state.dailyDrawIds.includes(t.id));
+      if (candidates.length < 2) candidates = [...pool];
+
+      // Fisher-Yates shuffle
+      for (let i = candidates.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+      }
+
+      state.dailyDrawIds = candidates.slice(0, 2).map(t => t.id);
+
+      if (incrementVisual) {
+        state.drawCount += 1;
+        state.accentIndex = (state.accentIndex + 1) % DRAW_ACCENTS.length;
+        showToast('Fresh items drawn from Warehouse');
+      }
+      render();
+    }
+
+    // ---------- Task Actions ----------
+
+    function addTask(title, note, dest) {
+      const cleanTitle = title.trim();
+      if (!cleanTitle) return;
+
+      let finalDest = dest;
+      const pinnedCount = state.tasks.filter(t => !t.completed && t.status === 'today').length;
+      if (dest === 'today' && pinnedCount >= MAX_PINNED_TODAY) {
+        finalDest = 'backlog';
+        showToast('Today is calm & full (5/5). Saved to Warehouse instead.');
+      } else {
+        showToast(finalDest === 'today' ? 'Pinned to Today' : 'Tucked into Warehouse');
+      }
+
+      const now = Date.now();
+      state.tasks.unshift({
+        id: uid(),
+        title: cleanTitle,
+        note: (note || '').trim(),
+        status: finalDest,
+        completed: false,
+        createdAt: now,
+        lastTouchedAt: now
+      });
+
+      persistTasks();
+      ensureDailyDraw();
+      render();
+    }
+
+    function toggleComplete(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.completed = !t.completed;
+      t.lastTouchedAt = Date.now();
+      if (t.completed) {
+        showToast('Nice — one less thing on your mind.');
+      }
+      persistTasks();
+      ensureDailyDraw();
+      render();
+    }
+
+    function moveTask(id, newStatus) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+
+      if (newStatus === 'today') {
+        const pinnedCount = state.tasks.filter(x => !x.completed && x.status === 'today').length;
+        if (pinnedCount >= MAX_PINNED_TODAY && t.status !== 'today') {
+          showToast('Today already has 5 pinned items. Complete or snooze one first.');
+          return;
+        }
+      }
+
+      t.status = newStatus;
+      t.lastTouchedAt = Date.now();
+      persistTasks();
+      ensureDailyDraw();
+      render();
+    }
+
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(x => x.id !== id);
+      persistTasks();
+      ensureDailyDraw();
+      render();
+    }
+
+    // ---------- Rendering ----------
+
+    function renderAccent() {
+      const accent = DRAW_ACCENTS[state.accentIndex];
+      const dot = document.getElementById('accent-dot');
+      dot.className = `w-2.5 h-2.5 rounded-full transition-colors duration-500 ${accent.dot}`;
+
+      const badge = document.getElementById('draw-accent-badge');
+      badge.className = `text-[11px] font-medium px-2 py-0.5 rounded-full transition-colors duration-500 ${accent.badge}`;
+      badge.textContent = `${accent.label} · #${state.drawCount}`;
+    }
+
+    function renderTaskRow(task, options = {}) {
+      const { isDraw = false, showPromote = false, accentBorder = '' } = options;
+      const age = getCalmAgeLabel(task);
+
+      return `
+        <div class="group bg-white dark:bg-nightcard rounded-2xl border ${isDraw ? accentBorder : 'border-stone-200/80 dark:border-stone-800'} px-3.5 py-3 flex items-start gap-3 transition hover:shadow-sm">
+          <button
+            onclick="window.appActions.toggleComplete('${task.id}')"
+            title="Mark done"
+            class="mt-0.5 w-5 h-5 rounded-full border-2 border-stone-300 dark:border-stone-600 flex items-center justify-center shrink-0 hover:border-stone-800 dark:hover:border-stone-200 transition"
+          >
+            ${task.completed ? '<span class="w-2.5 h-2.5 rounded-full bg-stone-800 dark:bg-stone-200"></span>' : ''}
+          </button>
+
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-medium leading-snug ${task.completed ? 'line-through text-stone-400' : ''}">
+              ${escapeHtml(task.title)}
+            </div>
+            ${task.note ? `<div class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">${escapeHtml(task.note)}</div>` : ''}
+            <div class="text-[11px] text-stone-400 dark:text-stone-500 mt-1.5">${age}</div>
+          </div>
+
+          <div class="flex items-center gap-1 shrink-0">
+            ${showPromote ? `
+              <button onclick="window.appActions.moveTask('${task.id}', 'today')" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700 transition">
+                Do Today
+              </button>
+            ` : `
+              ${!task.completed && task.status === 'today' ? `
+                <button onclick="window.appActions.moveTask('${task.id}', 'backlog')" title="Move back to Warehouse" class="text-[11px] px-2 py-1 rounded-lg text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition">
+                  Snooze
+                </button>
+              ` : ''}
+            `}
+            <button onclick="window.appActions.deleteTask('${task.id}')" title="Let it go" class="p-1.5 rounded-lg text-stone-300 hover:text-stone-600 dark:text-stone-600 dark:hover:text-stone-300 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderToday() {
+      const mustItems = state.tasks.filter(t => !t.completed && t.status === 'today');
+      document.getElementById('must-limit-label').textContent = `${mustItems.length} / ${MAX_PINNED_TODAY} pinned`;
+
+      const mustContainer = document.getElementById('today-must-list');
+      if (mustItems.length === 0) {
+        mustContainer.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-stone-300/80 dark:border-stone-800 py-6 text-center text-xs text-stone-400 dark:text-stone-500">
+            Clear storefront. Add a Must Do above or pull one from the Daily Draw.
+          </div>
+        `;
+      } else {
+        mustContainer.innerHTML = mustItems.map(t => renderTaskRow(t)).join('');
+      }
+
+      // Daily Draw
+      const accent = DRAW_ACCENTS[state.accentIndex];
+      const drawItems = state.dailyDrawIds
+        .map(id => state.tasks.find(t => t.id === id && !t.completed && t.status === 'backlog'))
+        .filter(Boolean);
+
+      const drawContainer = document.getElementById('daily-draw-list');
+      if (drawItems.length === 0) {
+        drawContainer.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-stone-300/80 dark:border-stone-800 py-5 text-center text-xs text-stone-400 dark:text-stone-500">
+            Your Warehouse is completely empty right now.
+          </div>
+        `;
+      } else {
+        drawContainer.innerHTML = drawItems
+          .map(t => renderTaskRow(t, { isDraw: true, showPromote: true, accentBorder: accent.border }))
+          .join('');
+      }
+
+      // Completed section
+      const completedItems = state.tasks.filter(t => t.completed);
+      const compSection = document.getElementById('completed-section');
+      const compList = document.getElementById('completed-list');
+      if (completedItems.length > 0) {
+        compSection.classList.remove('hidden');
+        document.getElementById('completed-count-label').textContent = `Completed (${completedItems.length})`;
+        document.getElementById('completed-chevron').textContent = state.completedExpanded ? '▾' : '▸';
+        compList.className = state.completedExpanded ? 'flex flex-col gap-1.5 opacity-60' : 'hidden';
+        compList.innerHTML = completedItems.map(t => renderTaskRow(t)).join('');
+      } else {
+        compSection.classList.add('hidden');
+      }
+    }
+
+    function renderWarehouse() {
+      const backlog = getBacklogPool();
+      document.getElementById('warehouse-count').textContent = backlog.length;
+
+      const wrapper = document.getElementById('warehouse-list-wrapper');
+      const toggleBtn = document.getElementById('toggle-warehouse-list');
+      toggleBtn.textContent = state.warehouseExpanded ? 'Hide list' : `Show list (${backlog.length})`;
+      wrapper.className = state.warehouseExpanded ? 'flex flex-col gap-2' : 'hidden';
+
+      if (backlog.length === 0) {
+        wrapper.innerHTML = `<div class="text-xs text-stone-400 text-center py-6">Nothing tucked away yet.</div>`;
+      } else {
+        wrapper.innerHTML = backlog.map(t => renderTaskRow(t, { showPromote: true })).join('');
+      }
+    }
+
+    function renderTriage() {
+      const pool = getBacklogPool();
+      const container = document.getElementById('triage-card-container');
+      const remainingEl = document.getElementById('triage-remaining');
+
+      if (pool.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white dark:bg-nightcard rounded-3xl border border-stone-200 dark:border-stone-800 p-8 text-center shadow-sm">
+            <div class="text-2xl mb-2">✦</div>
+            <h3 class="text-sm font-medium">All caught up</h3>
+            <p class="text-xs text-stone-500 dark:text-stone-400 mt-1">Your Warehouse is clear. Nothing left to triage right now.</p>
+          </div>
+        `;
+        remainingEl.textContent = '';
+        return;
+      }
+
+      // Wrap index safely
+      const idx = state.triageIndex % pool.length;
+      const card = pool[idx];
+      const accent = DRAW_ACCENTS[state.accentIndex];
+
+      container.innerHTML = `
+        <div class="card-enter bg-white dark:bg-nightcard rounded-3xl border ${accent.border} p-6 sm:p-7 shadow-sm flex flex-col gap-5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-medium px-2.5 py-1 rounded-full ${accent.badge}">
+              ${getCalmAgeLabel(card)}
+            </span>
+            <span class="text-[11px] text-stone-400">${idx + 1} of ${pool.length}</span>
+          </div>
+
+          <div class="py-4">
+            <h3 class="text-lg sm:text-xl font-medium leading-snug tracking-tight">${escapeHtml(card.title)}</h3>
+            ${card.note ? `<p class="text-sm text-stone-500 dark:text-stone-400 mt-2">${escapeHtml(card.note)}</p>` : ''}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
+            <button onclick="window.appActions.triageAction('${card.id}', 'today')" class="py-3 px-3 rounded-2xl text-xs font-semibold bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 hover:opacity-90 transition">
+              Do Today
+            </button>
+            <button onclick="window.appActions.triageAction('${card.id}', 'snooze')" class="py-3 px-3 rounded-2xl text-xs font-medium bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700 transition">
+              Snooze
+            </button>
+            <button onclick="window.appActions.triageAction('${card.id}', 'delete')" class="py-3 px-3 rounded-2xl text-xs font-medium border border-stone-200 dark:border-stone-700 text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-800/60 transition">
+              Let It Go
+            </button>
+          </div>
+        </div>
+      `;
+
+      remainingEl.textContent = `${pool.length} quiet item${pool.length === 1 ? '' : 's'} waiting in Warehouse`;
+    }
+
+    function render() {
+      renderAccent();
+      renderToday();
+      renderWarehouse();
+      renderTriage();
+
+      // Switch visible view
+      ['today', 'warehouse', 'triage'].forEach(tab => {
+        const view = document.getElementById(`view-${tab}`);
+        view.classList.toggle('hidden', state.activeTab !== tab);
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === state.activeTab;
+        btn.className = isActive
+          ? 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition bg-white dark:bg-nightcard shadow-sm text-stone-900 dark:text-stone-100'
+          : 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200';
+      });
+    }
+
+    // Expose actions for inline card buttons
+    window.appActions = {
+      toggleComplete,
+      moveTask,
+      deleteTask: (id) => {
+        deleteTask(id);
+        showToast('Released without guilt.');
+      },
+      triageAction: (id, action) => {
+        if (action === 'today') {
+          moveTask(id, 'today');
+          showToast('Moved to Today');
+        } else if (action === 'snooze') {
+          const t = state.tasks.find(x => x.id === id);
+          if (t) {
+            t.lastTouchedAt = Date.now();
+            persistTasks();
+          }
+          state.triageIndex += 1;
+          showToast('Snoozed quietly');
+          render();
+        } else if (action === 'delete') {
+          deleteTask(id);
+          showToast('Let it go.');
+        }
+      }
+    };
+
+    // ---------- Event Listeners ----------
+
+    // Capture Form
+    document.getElementById('capture-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('capture-input');
+      const note = document.getElementById('capture-note');
+      addTask(input.value, note.value, state.captureDest);
+      input.value = '';
+      note.value = '';
+      input.focus();
+    });
+
+    // Destination pills
+    document.querySelectorAll('.dest-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        state.captureDest = pill.dataset.dest;
+        document.querySelectorAll('.dest-pill').forEach(p => {
+          const active = p.dataset.dest === state.captureDest;
+          p.className = active
+            ? 'dest-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-stone-900 text-white dark:bg-stone-200 dark:text-stone-900 transition'
+            : 'dest-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-700 transition';
+        });
+      });
+    });
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeTab = btn.dataset.tab;
+        render();
+      });
+    });
+
+    // Shuffle Daily Draw
+    document.getElementById('shuffle-draw-btn').addEventListener('click', () => drawRandomBacklog(true));
+
+    // Toggle Warehouse List
+    document.getElementById('toggle-warehouse-list').addEventListener('click', () => {
+      state.warehouseExpanded = !state.warehouseExpanded;
+      renderWarehouse();
+    });
+
+    // Toggle Completed List
+    document.getElementById('toggle-completed-btn').addEventListener('click', () => {
+      state.completedExpanded = !state.completedExpanded;
+      renderToday();
+    });
+
+    // Theme Toggle
+    function applyTheme(dark) {
+      document.documentElement.classList.toggle('dark', dark);
+      const icon = document.getElementById('theme-icon');
+      icon.innerHTML = dark
+        ? '<path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>'
+        : '<path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>';
+      try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      applyTheme(!document.documentElement.classList.contains('dark'));
+    });
+
+    // Settings Modal
+    const modal = document.getElementById('settings-modal');
+    document.getElementById('settings-btn').addEventListener('click', () => {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    });
+    document.getElementById('close-settings-btn').addEventListener('click', () => {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    });
+
+    // Export JSON
+    document.getElementById('export-json-btn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state.tasks, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `stillness-tasks-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported JSON backup');
+    });
+
+    // Import JSON
+    document.getElementById('import-json-input').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed)) throw new Error('Invalid format');
+          state.tasks = parsed;
+          persistTasks();
+          ensureDailyDraw();
+          render();
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          showToast('Imported tasks successfully');
+        } catch (err) {
+          showToast('Could not read that JSON file.');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Restore Samples
+    document.getElementById('reset-samples-btn').addEventListener('click', () => {
+      state.tasks = createSampleTasks();
+      persistTasks();
+      drawRandomBacklog(false);
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      showToast('Sample tasks restored');
+    });
+
+    // ---------- Boot ----------
+    const savedTheme = (() => {
+      try { return localStorage.getItem(THEME_KEY); } catch (e) { return null; }
+    })();
+    applyTheme(savedTheme ? savedTheme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+    loadLocal();
+    ensureDailyDraw();
+    render();
+    initOptionalFirebase();
+  </script>
+</body>
+</html>
